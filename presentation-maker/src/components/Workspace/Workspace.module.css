@@ -1,0 +1,16 @@
+.workspace {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #e0e0e0;
+  flex-grow: 1;
+  padding: 20px;
+}
+
+.current_slide {
+  width: 800px;
+  height: 450px;
+  position: relative;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  background-color: white;
+}

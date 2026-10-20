@@ -1,31 +1,61 @@
 import type { Presentation, Slide } from './types.js';
-import { useState } from 'react';
-import Toolbar from './components/Toolbar.js';
-import SlideList from './components/SlideList.js';
-import Workspace from './components/Workspace.js';
-import PreviewOverlay from './components/PreviewOverlay.js';
+import { useState, useEffect } from 'react';
+import Toolbar from './components/Toolbar/Toolbar.js';
+import SlideList from './components/SlideList/SlideList.js';
+import Workspace from './components/Workspace/Workspace.js';
+import PreviewOverlay from './components/PreviewOverlay/PreviewOverlay.js';
 import styles from './App.module.css';
-import { createTestPresentation } from './data.js';
-import { addSlide, removeSlides } from './types.js';
+import { setPreviewMode, getPreviewMode } from './editor.js';
 
-const LOCAL_STORAGE_KEY = 'presentation_maker_data';
+interface AppProps {
+  presentation: Presentation;
+}
 
-function App() {
-  const [presentation, setPresentation] = useState<Presentation>(() => {
-    const savedData = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (savedData) {
-      try {
-        return JSON.parse(savedData);
-      } catch (error) {
-        console.error("Ошибка чтения сохраненной презентации:", error);
-      }
-    }
-    return createTestPresentation();
-  });
+function App({ presentation }: AppProps) {
   const [selectedSlideId, setSelectedSlideId] = useState<string>(presentation.slides[0]?.id ?? undefined);
-  const [previewMode, setPreviewMode] = useState(false);
 
-  if (previewMode) {
+  const directionSlide = (direction: 'next' | 'prev') => {
+    if (!selectedSlideId || presentation.slides.length <= 1) return;
+
+    const currentIndex = presentation.slides.findIndex(s => s.id === selectedSlideId);
+    if (currentIndex === -1) return;
+
+    let nextIndex = currentIndex;
+    if (direction === 'next' && currentIndex < presentation.slides.length - 1) {
+      nextIndex = currentIndex + 1;
+    } else if (direction === 'prev' && currentIndex > 0) {
+      nextIndex = currentIndex - 1;
+    }
+
+    if (nextIndex !== currentIndex) {
+      setSelectedSlideId(presentation.slides[nextIndex].id);
+    }
+  };
+
+  useEffect(() => {
+    if (getPreviewMode()) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA') {
+        return;
+      }
+
+      if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        directionSlide('next');
+      } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        directionSlide('prev');
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedSlideId, presentation.slides]);
+
+  if (getPreviewMode()) {
     return (
       <PreviewOverlay
         presentation={presentation}
@@ -33,77 +63,20 @@ function App() {
       />
     );
   }
-
-  const handleSavePresentation = () => {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(presentation));
-    alert('Презентация успешно сохранена!'); // Уведомление для пользователя
-  };
-  const handleAddSlide = () => {
-    const updatedPresentation = addSlide(presentation);
-    setSelectedSlideId(updatedPresentation.slides[updatedPresentation.slides.length - 1]?.id ?? undefined);
-    setPresentation(updatedPresentation)
-  };
-  const handleSetPreviewMode = () => {
-    setPreviewMode(true)
-  };
-  const handleDeleteSlide = () => {
-    if (!selectedSlideId) return;
-    const deletingIndex = presentation.slides.findIndex((slide) => slide.id === selectedSlideId);
-
-    const updatedPresentation = removeSlides(presentation, [selectedSlideId]);
-    if (deletingIndex - 1 >= 0) {
-      setSelectedSlideId(presentation.slides[deletingIndex - 1].id)
-    }
-    
-    setPresentation(updatedPresentation)
-  }
-  const handleSetSlideColor = (slideId: string, newColor: string) => {
-    setPresentation((prevPresentation) => ({
-      ...prevPresentation,
-      slides: prevPresentation.slides.map((slide) =>
-        slide.id === slideId
-          ? {
-              ...slide,
-              background: { type: 'color', color: newColor }
-            }
-          : slide
-      ),
-    }));
-  };
-  const handleSetSlideImage = (slideId: string, base64Str: string) => {
-    setPresentation((prevPresentation) => ({
-      ...prevPresentation,
-      slides: prevPresentation.slides.map((slide) =>
-        slide.id === slideId
-          ? {
-              ...slide,
-              background: { type: 'image', url: base64Str }, 
-            }
-          : slide
-      ),
-    }));
-  };
-  const handleUpdateName = (newName: string) => {
-    setPresentation((prev) => ({
-      ...prev,
-      name: newName,
-    }));
-  };
-
   const selectedSlide = presentation.slides.find((slide) => slide.id === selectedSlideId) ?? presentation.slides[0] ?? null;
+
+  function handleSetSlideId(slideId: string | undefined) {
+    if (slideId) {
+      setSelectedSlideId(slideId);
+    }
+  }
 
   return (
     <div className={styles.appContainer}>
       <Toolbar
         presentation={presentation}
-        onSavePresentation={handleSavePresentation}
-        onAddSlide={handleAddSlide} 
-        onPreview={handleSetPreviewMode}
-        onDeleteSlide={handleDeleteSlide}
         currentSlideId={selectedSlideId}
-        onSetSlideColor={handleSetSlideColor}
-        onSetSlideImage={handleSetSlideImage}
-        onUpdateName={handleUpdateName}
+        onSelectSlide={handleSetSlideId}
       />
       <div className={styles.mainArea}>
         <SlideList 

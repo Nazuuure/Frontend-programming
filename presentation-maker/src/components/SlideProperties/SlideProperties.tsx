@@ -1,6 +1,6 @@
 import styles from './SlideProperties.module.css'
-import Button from './Button';
-import type { Slide } from '../types'
+import Button from '../Button/Button';
+import type { Slide } from '../../types'
 import { useRef } from 'react'
 
 interface SlidePropertiesProps {

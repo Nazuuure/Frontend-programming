@@ -1,6 +1,6 @@
-import type { Presentation } from '../types.js';
+import type { Presentation } from '../../types.js';
 import styles from './SlideList.module.css';
-import SlidePreview from './SlidePreview.js';
+import SlidePreview from '../SlidePreview/SlidePreview.js';
 
 type SlideListProps = {
     presentation: Presentation;

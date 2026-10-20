@@ -6,11 +6,19 @@
     padding: 2px;
     border: 0px;
     letter-spacing: 1px;
+    transition: background 0.2s, color 0.2s;
 
-    &:hover {
+    &:not(:disabled):hover {
         color: #e7e7e7;
         background: #090909;
         box-shadow: 0 0 3px #090909;
         cursor: pointer;
+    }
+
+    &:disabled {
+        background: #cccccc;
+        color: #777777;
+        cursor: not-allowed;
+        box-shadow: none;
     }
 }

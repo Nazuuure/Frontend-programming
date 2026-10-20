@@ -1,0 +1,54 @@
+import type { Slide } from '../../types.js';
+import SlideObject from '../SlideObject/SlideObject.tsx';
+import styles from './SlidePreview.module.css';
+
+type SlidePreviewProps = {
+  slide: Slide;
+  slideCount: number;
+  isSelected: boolean;
+  onSelect: () => void;
+};
+
+function SlidePreview({ slide, slideCount, isSelected, onSelect }: SlidePreviewProps) {
+  const background = slide.background;
+
+  const getBackgroundStyle = () => {
+    if (background?.type === 'color') return { backgroundColor: background.color };
+    if (background?.type === 'gradient') return { backgroundImage: `linear-gradient(${background.angle ?? 0}deg, ${background.colors.join(', ')})` };
+    if (background?.type === 'image') return { backgroundImage: `url(${background.url})`, backgroundSize: 'cover' };
+    return { backgroundColor: '#ffffff' };
+  };
+
+  const PREVIEW_SCALE = 0.4;
+
+  return (
+    <div className={styles.slideBase}>
+      <p className={styles.slideCount}>{slideCount}</p>
+      <div
+        className={`${styles.slide} ${isSelected ? styles.active : ""}`}
+        style={{ 
+          ...getBackgroundStyle(), 
+          position: 'relative', 
+          overflow: 'hidden',
+          width: '320px',
+          height: '180px'
+        }}
+        onClick={onSelect}
+      >
+        {slide.objects?.map((object, index) => (
+          <SlideObject 
+            key={object.id ?? index} 
+            object={object} 
+            scale={0.4}
+            isSelected={false}
+            onSelect={() => {}} 
+            onDragEnd={() => {}} 
+            onResizeEnd={() => {}}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default SlidePreview;
