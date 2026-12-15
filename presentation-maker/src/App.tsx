@@ -7,13 +7,17 @@ import PreviewOverlay from './components/PreviewOverlay/PreviewOverlay.js';
 import styles from './App.module.css';
 import { dispatch, setPreviewMode, getPreviewMode } from './editor.js';
 import { removeSlides } from './functions/slide.js';
+import { useHistoryUI } from './hooks/useHistoryUI.js';
 
 interface AppProps {
   presentation: Presentation;
 }
 
 function App({ presentation }: AppProps) {
-  const [selectedSlideId, setSelectedSlideId] = useState<string | undefined>(presentation.slides[0]?.id);
+  const [activeId, setSelectedSlideId] = useState<string | undefined>(presentation.slides[0]?.id);
+  const selectedSlide = presentation.slides.find(slide => slide.id === activeId) ?? presentation.slides[0];
+  const selectedSlideId = selectedSlide?.id;
+  const history = useHistoryUI(setSelectedSlideId);
 
   const [tools, setTools] = useState<HTMLDivElement | null>(null);
   const previewMode = getPreviewMode();
@@ -67,7 +71,6 @@ function App({ presentation }: AppProps) {
       />
     );
   }
-  const selectedSlide = presentation.slides.find((slide) => slide.id === selectedSlideId) ?? presentation.slides[0] ?? null;
 
   function handleDeleteSlide(slideId: string) {
     const slides = presentation.slides;
@@ -83,6 +86,7 @@ function App({ presentation }: AppProps) {
   return (
     <div className={styles.appContainer}>
       <Toolbar
+        {...history}
         toolsRef={setTools}
         presentation={presentation}
         currentSlideId={selectedSlideId}

@@ -8,7 +8,7 @@ import {
 	updateTextObjectStyle,
 } from '../functions/objects.js'
 import { createPresentation } from '../functions/presentation.js'
-import { checkImmutable } from './checkImmutable.test.ts'
+import { checkImmutable } from './checkImmutable.js'
 
 const text = {
 	content: 'Hello World!',

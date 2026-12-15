@@ -12,6 +12,10 @@ import {
 import { savePresentationToLocalStorage } from '../../utils/storage.js';
 
 type ToolBarProps = {
+    canUndo: boolean;
+    canRedo: boolean;
+    onUndo: () => void;
+    onRedo: () => void;
     toolsRef: React.Ref<HTMLDivElement>;
     presentation: Presentation;
     currentSlideId: string | undefined;
@@ -19,7 +23,10 @@ type ToolBarProps = {
     onDeleteSlide: (id: string) => void;
 }
 
-function ToolBar({ toolsRef, presentation, currentSlideId, onSelectSlide, onDeleteSlide }: ToolBarProps) {
+function ToolBar({
+  toolsRef, presentation, currentSlideId, onSelectSlide, onDeleteSlide,
+  canUndo, canRedo, onUndo, onRedo,
+}: ToolBarProps) {
   const slide = presentation.slides.find((slide) => slide.id === currentSlideId);
 
   const [isEditing, setIsEditing] = useState(false);
@@ -92,7 +99,7 @@ function ToolBar({ toolsRef, presentation, currentSlideId, onSelectSlide, onDele
   };
 
   const handleSaveName = () => {
-    if (name.trim()) {
+    if (name.trim() && name.trim() !== presentation.name) {
       dispatch(updatePresentationName, name.trim());
     }
     setIsEditing(false);
@@ -136,6 +143,8 @@ function ToolBar({ toolsRef, presentation, currentSlideId, onSelectSlide, onDele
         <IconButton icon="play" label="Показать презентацию" onClick={() => setPreviewMode(true)} disabled={!slide} />
         <IconButton icon="save" label="Сохранить презентацию" onClick={handleSavePresentation} />
         <IconButton icon="rename" label="Переименовать презентацию" onClick={handleOpenRename} />
+        <IconButton icon="undo" label="Отменить (Ctrl+Z)" onClick={onUndo} disabled={!canUndo} />
+        <IconButton icon="redo" label="Повторить (Ctrl+Y)" onClick={onRedo} disabled={!canRedo} />
         <hr />
         <IconButton icon="add" label="Добавить слайд" onClick={handleAddSlide} />
         <IconButton icon="remove" label="Удалить слайд" disabled={!slide} onClick={() => slide && onDeleteSlide(slide.id)} />

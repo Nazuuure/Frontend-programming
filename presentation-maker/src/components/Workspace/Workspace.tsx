@@ -34,6 +34,9 @@ function Workspace({ slide, tools }: WorkspaceProps) {
   }, []);
 
   const [selectedObjectIds, setSelectedObjectIds] = useState<string[]>([]);
+  // Отмена вставки и повтор удаления могут убрать выделенный объект.
+  const existingIds = selectedObjectIds.filter(id => slide.objects.some(obj => obj.id === id));
+  if (existingIds.length !== selectedObjectIds.length) setSelectedObjectIds(existingIds);
   const selectedObject = selectedObjectIds.length === 1
     ? slide.objects?.find(obj => obj.id === selectedObjectIds[0])
     : undefined;

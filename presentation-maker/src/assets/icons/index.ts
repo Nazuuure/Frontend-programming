@@ -1,3 +1,5 @@
+export { default as undo } from './undo.svg';
+export { default as redo } from './redo.svg';
 export { default as gradient } from './gradient.svg';
 export { default as clear } from './clear.svg';
 export { default as linear } from './linear.svg';

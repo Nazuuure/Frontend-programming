@@ -14,11 +14,8 @@ type TextStylePanelProps = {
 };
 
 function TextStylePanel({ slideId, object }: TextStylePanelProps) {
-  const [values, setValues] = useState({
-    fontFamily: object.fontFamily,
-    fontColor: object.fontColor,
-    fontSize: object.fontSize,
-  });
+  const [values, setValues] = useState(object);
+  if (values !== object) setValues(object);
   const { fontFamily, fontColor, fontSize } = values;
   const sizeInput = useRef<HTMLInputElement>(null);
 
@@ -27,7 +24,6 @@ function TextStylePanel({ slideId, object }: TextStylePanelProps) {
   }, [object.id, object.fontSize]);
 
   function updateStyle(newStyles: TextStylesOptions) {
-    setValues(current => ({ ...current, ...newStyles }));
     dispatch(dispatchUpdateTextObjectStyle, { slideId, objectId: object.id, newStyles });
   }
 

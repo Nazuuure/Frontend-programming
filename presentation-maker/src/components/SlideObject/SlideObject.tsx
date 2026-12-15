@@ -109,8 +109,9 @@ function SlideObject(props: SlideObjectProps) {
   };
 
   const handleDoubleClick = (e: React.MouseEvent) => {
-    if (!props.readOnly && !e.shiftKey && object.type === 'text') {
+    if (!props.readOnly && !isEditing && !e.shiftKey && object.type === 'text') {
       e.stopPropagation();
+      setTextValue(object.content);
       setIsEditing(true);
     }
   };

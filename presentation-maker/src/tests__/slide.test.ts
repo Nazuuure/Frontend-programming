@@ -10,7 +10,7 @@ import {
 	setSlideBackgroundGradient,
 	setSlideBackgroundImage,
 } from '../functions/slide.js'
-import { checkImmutable } from './checkImmutable.test.js'
+import { checkImmutable } from './checkImmutable.js'
 
 describe('Slide', () => {
 	test('adds an empty slide', () => {
