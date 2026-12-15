@@ -11,6 +11,7 @@ import {
     removeObject,
     moveObject,
     resizeObject,
+    updateTextObjectContent,
     updateTextObjectStyle,
 } from "./objects.js";
 import type { 
@@ -66,6 +67,41 @@ function dispatchMoveObject(
 ): Presentation {
     return updateSlideInPresentation(presentation, params.slideId, (slide) => 
         moveObject(slide, params.objectId, params.newCoordinates)
+    );
+}
+
+export function dispatchRemoveObjects(
+    presentation: Presentation,
+    params: { slideId: string; objectIds: string[] }
+): Presentation {
+    return updateSlideInPresentation(presentation, params.slideId, slide =>
+        params.objectIds.reduce((current, id) => removeObject(current, id), slide)
+    );
+}
+
+export function dispatchMoveObjects(
+    presentation: Presentation,
+    params: { slideId: string; objectIds: string[]; delta: { x: number; y: number } }
+): Presentation {
+    return updateSlideInPresentation(presentation, params.slideId, slide => {
+        let current = slide;
+        for (const object of slide.objects) {
+            if (!params.objectIds.includes(object.id)) continue;
+            current = moveObject(current, object.id, {
+                x: object.x + params.delta.x,
+                y: object.y + params.delta.y,
+            });
+        }
+        return current;
+    });
+}
+
+export function dispatchUpdateTextObjectContent(
+    presentation: Presentation,
+    params: { slideId: string; objectId: string; content: string }
+): Presentation {
+    return updateSlideInPresentation(presentation, params.slideId, slide =>
+        updateTextObjectContent(slide, params.objectId, params.content)
     );
 }
 

@@ -1,4 +1,3 @@
-// src/components/Button/Button.tsx
 import styles from './Button.module.css';
 
 type ButtonProps = {

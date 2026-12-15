@@ -1,5 +1,4 @@
 import { getBackgroundStyle } from '../../utils/background.js'
-// src/components/PreviewOverlay/PreviewOverlay.tsx
 import { useEffect, useState } from 'react'
 import type { Presentation } from '../../types.js'
 import Button from '../Button/Button.js'

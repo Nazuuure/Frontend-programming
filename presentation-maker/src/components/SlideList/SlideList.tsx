@@ -11,7 +11,7 @@ type SlideListProps = {
 
 function SlideList({presentation, selectedSlideId, onSelectSlide, onDeleteSlide}: SlideListProps) {
   return (
-    <div className={styles.slideList}>
+    <nav className={styles.slideList} aria-label="Навигация по слайдам">
       {
         presentation.slides.map((slide, index) => (
           <SlidePreview
@@ -24,7 +24,7 @@ function SlideList({presentation, selectedSlideId, onSelectSlide, onDeleteSlide}
           />
         ))
       }
-    </div>
+    </nav>
   );
 }
 

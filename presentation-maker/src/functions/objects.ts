@@ -115,6 +115,13 @@ function resizeObject(slide: Slide, objectId: string, newSizes: SizeObjectOption
     return { ...slideCopy }
 }
 
+export function updateTextObjectContent(slide: Slide, objectId: string, content: string): Slide {
+    const objects = slide.objects.map(object =>
+        object.id === objectId && object.type === 'text' ? { ...object, content } : object
+    );
+    return { ...slide, objects };
+}
+
 function updateTextObjectStyle(slide: Slide, objectId: string, newStyles: TextStylesOptions = {}): Slide {
     if (!slide.objects) {
         return slide;
@@ -129,7 +136,7 @@ function updateTextObjectStyle(slide: Slide, objectId: string, newStyles: TextSt
                 fontColor: newStyles.fontColor ?? object.fontColor
             };
         }
-        return { ...object }
+        return object;
     });
 
     return {

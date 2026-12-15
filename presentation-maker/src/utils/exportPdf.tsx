@@ -16,7 +16,6 @@ export async function exportPdf(presentation: Presentation, signal: AbortSignal)
   const pdf = new jsPDF({ orientation: 'landscape', unit: 'pt', format: [width, height], compress: true });
   pdf.setProperties({ title: presentation.name });
 
-  // Отдельная область без выделения, маркеров и панелей редактора.
   const container = document.createElement('div');
   container.style.cssText = 'position:fixed;inset:0 auto auto 0;z-index:-1;pointer-events:none';
   container.setAttribute('aria-hidden', 'true');

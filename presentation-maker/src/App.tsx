@@ -1,5 +1,5 @@
 import type { Presentation } from './types.js';
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import Toolbar from './components/Toolbar/Toolbar.js';
 import SlideList from './components/SlideList/SlideList.js';
 import Workspace from './components/Workspace/Workspace.js';
@@ -63,16 +63,7 @@ function App({ presentation }: AppProps) {
     };
   }, [selectedSlideId, presentation.slides, previewMode]);
 
-  if (previewMode) {
-    return (
-      <PreviewOverlay
-        presentation={presentation}
-        onClose={() => setPreviewMode(false)}
-      />
-    );
-  }
-
-  function handleDeleteSlide(slideId: string) {
+  const handleDeleteSlide = useCallback((slideId: string) => {
     const slides = presentation.slides;
     const index = slides.findIndex(slide => slide.id === slideId);
     if (index < 0) return;
@@ -81,6 +72,15 @@ function App({ presentation }: AppProps) {
     if (slideId === selectedSlideId) {
       setSelectedSlideId(slides[index + 1]?.id ?? slides[index - 1]?.id);
     }
+  }, [presentation.slides, selectedSlideId]);
+
+  if (previewMode) {
+    return (
+      <PreviewOverlay
+        presentation={presentation}
+        onClose={() => setPreviewMode(false)}
+      />
+    );
   }
 
   return (
@@ -93,7 +93,7 @@ function App({ presentation }: AppProps) {
         onSelectSlide={setSelectedSlideId}
         onDeleteSlide={handleDeleteSlide}
       />
-      <div className={styles.mainArea}>
+      <main className={styles.mainArea}>
         <SlideList 
           presentation={presentation} 
           selectedSlideId={selectedSlideId ?? undefined}
@@ -101,7 +101,7 @@ function App({ presentation }: AppProps) {
           onDeleteSlide={handleDeleteSlide}
         />
         {selectedSlide ? (<Workspace tools={tools} key={selectedSlide.id} slide={selectedSlide} />) : (<div className={styles.empty}>Добавьте слайд с помощью кнопки «+» справа</div>)}
-      </div>
+      </main>
     </div>
   );
 }

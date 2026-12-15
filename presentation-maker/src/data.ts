@@ -1,16 +1,11 @@
-// src/data.ts
 import type { Presentation } from './types.js';
 import { createPresentation } from './functions/presentation.js';
 import { addSlide, setSlideBackgroundColor } from './functions/slide.js';
 import { addTextObject } from './functions/objects.js';
-/**
- * Создаёт тестовую презентацию с несколькими слайдами и объектами.
- * Используется для начальной загрузки приложения.
- */
+
 function createTestPresentation(): Presentation {
   let presentation = createPresentation('Тестовая презентация');
 
-  // Первый слайд -- заголовок
   let slide1 = presentation.slides[0];
   if (slide1) {
     slide1 = setSlideBackgroundColor(slide1, '#f0f0f0');
@@ -19,7 +14,6 @@ function createTestPresentation(): Presentation {
 
   }
 
-  // Второй слайд
   presentation = addSlide(presentation);
   let slide2 = presentation.slides[1];
   if (slide2) {
@@ -30,7 +24,6 @@ function createTestPresentation(): Presentation {
     slide2 = addTextObject(slide2, {content: '3. Выделить общие компоненты', x: 50, y: 180, width: 300, height: 30, fontFamily: 'Arial', fontSize: 18, fontColor: '#333333'});
   }
 
-  // Третий слайд
   presentation = addSlide(presentation);
   let slide3 = presentation.slides[2];
   if (slide3) {
