@@ -1,8 +1,8 @@
 import type { Presentation } from '../../types.js';
-import Button from '../Button/Button.js';
+import IconButton from './IconButton.js';
 import styles from './Toolbar.module.css';
 import SlideProperties from '../SlideProperties/SlideProperties.js';
-import TextInput from '../TextInput/TextInput.js';
+
 import { useState, useRef } from 'react';
 import { dispatch, setPreviewMode, getState } from '../../editor.js';
 import { updatePresentationName, addSlide } from '../../types.js';
@@ -132,54 +132,45 @@ function ToolBar({ presentation, currentSlideId, onSelectSlide, onDeleteSlide }:
   };
 
   return (
-      <div className={styles.header}>
-        <h2 className={styles.presentation_name}>{presentation.name}</h2>
-        <div className={styles.toolbar}>
-          <span>PRESENTATION:</span>
-          
-          <Button onClick={handleSavePresentation}>SAVE</Button>
-          
-          <div className={styles.rename_wrapper}>
-            <Button onClick={handleOpenRename}>RENAME</Button>
-            {isEditing && (
-              <div className={styles.dropdown_window}>
-                <TextInput 
-                  value={name} 
-                  onChange={setName} 
-                  placeholder="Новое название..."
-                  className={styles.rename_input}
-                />
-                <div className={styles.dropdown_actions}>
-                  <Button onClick={handleSaveName}>SAVE</Button>
-                  <Button onClick={() => setIsEditing(false)}>CANCEL</Button>
-                </div>
-              </div>
-            )}
-          </div>
-          <Button onClick={() => setPreviewMode(true)}>PREVIEW</Button>
-          <Button onClick={handleAddSlide}>ADD SLIDE</Button>
-          <Button disabled={!currentSlideId} onClick={() => currentSlideId && onDeleteSlide(currentSlideId)}>DEL SLIDE</Button>
-          <Button onClick={handleAddText}>ADD TEXT</Button>
-          <Button onClick={handleTriggerFileInput}>ADD IMG</Button>
-          <input 
-            type="file" 
-            ref={fileInputRef}
-            onChange={handleFileChange}
-            accept="image/*"
-            style={{ display: 'none' }} 
-          />
-
-          {slide ? (
-            <SlideProperties
-              slide={slide}
-              onColorChange={(color) => dispatch(dispatchSetSlideBackgroundColor, { slideId: slide.id, color })} 
-              onImageChange={(base64Str) => dispatch(dispatchSetSlideBackgroundImage, { slideId: slide.id, imageUrl: base64Str })}
+    <>
+      <header className={styles.header}>
+        {isEditing ? (
+          <>
+            <input autoFocus aria-label="Название презентации" value={name}
+              onChange={event => setName(event.target.value)}
+              onKeyDown={event => {
+                if (event.key === 'Enter') handleSaveName();
+                if (event.key === 'Escape') setIsEditing(false);
+              }}
             />
-          ) : (
-            <div className={styles.no_slide}>Слайд не выбран</div>
-          )}
-        </div> 
-      </div>
+            <IconButton icon="check" label="Сохранить название" onClick={handleSaveName} />
+            <IconButton icon="cancel" label="Отменить" onClick={() => setIsEditing(false)} />
+          </>
+        ) : <h1>{presentation.name}</h1>}
+        <span className={styles.counter}>
+          {presentation.slides.findIndex(item => item.id === currentSlideId) + 1} / {presentation.slides.length}
+        </span>
+      </header>
+      <aside className={styles.toolbar} aria-label="Инструменты редактора">
+        <IconButton icon="play" label="Показать презентацию" onClick={() => setPreviewMode(true)} disabled={!slide} />
+        <IconButton icon="save" label="Сохранить презентацию" onClick={handleSavePresentation} />
+        <IconButton icon="rename" label="Переименовать презентацию" onClick={handleOpenRename} />
+        <hr />
+        <IconButton icon="add" label="Добавить слайд" onClick={handleAddSlide} />
+        <IconButton icon="remove" label="Удалить слайд" disabled={!slide} onClick={() => slide && onDeleteSlide(slide.id)} />
+        <hr />
+        <IconButton icon="text" label="Добавить текст" disabled={!slide} onClick={handleAddText} />
+        <IconButton icon="image" label="Добавить изображение" disabled={!slide} onClick={handleTriggerFileInput} />
+        <input hidden type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" />
+        {slide && (
+          <SlideProperties
+            slide={slide}
+            onColorChange={color => dispatch(dispatchSetSlideBackgroundColor, { slideId: slide.id, color })}
+            onImageChange={imageUrl => dispatch(dispatchSetSlideBackgroundImage, { slideId: slide.id, imageUrl })}
+          />
+        )}
+      </aside>
+    </>
   );
 }
 

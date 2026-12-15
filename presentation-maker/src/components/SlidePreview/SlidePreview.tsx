@@ -20,7 +20,7 @@ function SlidePreview({ slide, slideCount, isSelected, onSelect, onDelete }: Sli
     return { backgroundColor: '#ffffff' };
   };
 
-  const PREVIEW_SCALE = 0.4;
+  const PREVIEW_SCALE = 0.25;
 
   return (
     <div className={styles.slideBase}
@@ -36,8 +36,8 @@ function SlidePreview({ slide, slideCount, isSelected, onSelect, onDelete }: Sli
           ...getBackgroundStyle(), 
           position: 'relative', 
           overflow: 'hidden',
-          width: '320px',
-          height: '180px'
+          width: 800 * PREVIEW_SCALE,
+          height: 450 * PREVIEW_SCALE
         }}
         onClick={onSelect}
       >

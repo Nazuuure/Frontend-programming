@@ -1,14 +1,19 @@
-.mainArea {
-    display: flex;
-    background: #e4e4e4;
-    height: 88.5vh;
-}
-
 .appContainer {
-    height: 100vh;
-    color: #090909;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 68px;
+  grid-template-rows: 56px minmax(0, 1fr);
+  height: 100dvh;
+  color: #24283c;
+  background: #eff1f7;
 }
 
-* {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+.mainArea {
+  display: flex;
+  min-width: 0;
+  grid-area: 2 / 1;
+}
+
+.empty {
+  margin: auto;
+  text-align: center;
 }

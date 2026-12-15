@@ -1,5 +1,5 @@
 // src/components/Workspace/Workspace.tsx
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { Slide } from '../../types.js';
 import SlideObject from '../SlideObject/SlideObject.js';
 import { dispatch } from '../../editor.js';
@@ -15,6 +15,19 @@ type WorkspaceProps = {
 };
 
 function Workspace({ slide }: WorkspaceProps) {
+  const workspace = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    if (!workspace.current) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setScale(Math.min(1, width / 800, height / 450));
+    });
+    observer.observe(workspace.current);
+    return () => observer.disconnect();
+  }, []);
+
   const [selectedObjectIds, setSelectedObjectIds] = useState<string[]>([]);
 
   const handleSelect = (objectId: string, shiftKey: boolean) => {
@@ -106,15 +119,15 @@ function Workspace({ slide }: WorkspaceProps) {
   };
 
   return (
-    <div className={styles.workspace} onClick={handleWorkspaceClick}>
+    <div ref={workspace} className={styles.workspace} onClick={handleWorkspaceClick}>
       <div 
         className={styles.current_slide} 
         style={{ 
           ...getBackgroundStyle(), 
           position: 'relative', 
           overflow: 'hidden',
-          width: '800px',
-          height: '450px' 
+          width: 800 * scale,
+          height: 450 * scale
         }}
         onClick={handleWorkspaceClick}
       >
@@ -122,7 +135,7 @@ function Workspace({ slide }: WorkspaceProps) {
           <SlideObject 
             key={object.id ?? index} 
             object={object} 
-            scale={1}
+            scale={scale}
             isSelected={selectedObjectIds.includes(object.id)}
             onSelect={handleSelect}
             onDragEnd={handleDragEnd}

@@ -1,14 +1,19 @@
 .slideList {
-    background: #efeff0;
-    padding: 5px;
-    height: 87vh;
-    width: 335px;
-    display: grid;
-    row-gap: 10px;
-    align-content: start;
-    overflow: hidden;
-    overflow-y: scroll;
-    &::-webkit-scrollbar {
-        display: none;
-    }
+  flex: none;
+  background: #fafbfe;
+  padding: 18px 14px 18px 8px;
+  border-right: 1px solid #dde1ec;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 860px) {
+  .slideList { zoom: .65; }
+}
+
+@media (max-width: 600px) {
+  .slideList { zoom: 1; padding: 12px 6px; gap: 8px; }
 }
