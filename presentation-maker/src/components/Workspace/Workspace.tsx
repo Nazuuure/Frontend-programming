@@ -76,12 +76,71 @@ function Workspace({ slide }: WorkspaceProps) {
     return { backgroundColor: '#ffffff' };
   };
 
-  const handleDragEnd = (objectId: string, x: number, y: number) => {
-    dispatch(dispatchMoveObject, {
-      slideId: slide.id,
-      objectId: objectId,
-      newCoordinates: { x, y }
-    });
+  const slideRef = useRef<HTMLDivElement>(null);
+  const dragController = useRef<AbortController | null>(null);
+  const dragged = useRef(false);
+  const [offset, setOffset] = useState<{ x: number; y: number } | null>(null);
+
+  useEffect(() => () => dragController.current?.abort(), []);
+
+  const handleDragStart = (event: React.MouseEvent) => {
+    const container = slideRef.current;
+    const objects = slide.objects?.filter(obj => selectedObjectIds.includes(obj.id));
+    if (!container || !objects?.length || !scale) return;
+
+    const getPoint = (e: MouseEvent) => {
+      const rect = container.getBoundingClientRect();
+      return { x: (e.clientX - rect.left) / scale, y: (e.clientY - rect.top) / scale };
+    };
+    const start = getPoint(event.nativeEvent);
+
+    // Ограничиваем смещение всей группы, сохраняя расстояния между объектами.
+    const minX = -Math.min(...objects.map(obj => obj.x));
+    const minY = -Math.min(...objects.map(obj => obj.y));
+    const maxX = 800 - Math.max(...objects.map(obj => obj.x + obj.width));
+    const maxY = 450 - Math.max(...objects.map(obj => obj.y + obj.height));
+    const getOffset = (e: MouseEvent) => {
+      const point = getPoint(e);
+      return {
+        x: Math.max(minX, Math.min(maxX, point.x - start.x)),
+        y: Math.max(minY, Math.min(maxY, point.y - start.y)),
+      };
+    };
+
+    dragController.current?.abort();
+    const controller = new AbortController();
+    dragController.current = controller;
+    const { signal } = controller;
+
+    document.addEventListener('mousemove', e => {
+      if (e.clientX !== event.clientX || e.clientY !== event.clientY) dragged.current = true;
+      setOffset(getOffset(e));
+    }, { signal });
+
+    const stopDrag = () => {
+      controller.abort();
+      setOffset(null);
+    };
+    window.addEventListener('blur', stopDrag, { signal });
+    document.addEventListener('mouseup', e => {
+      if (e.button !== 0) return;
+      stopDrag();
+      if (!dragged.current) return;
+      const delta = getOffset(e);
+      if (!delta.x && !delta.y) return;
+
+      dispatch(presentation => {
+        let current = presentation;
+        for (const obj of objects) {
+          current = dispatchMoveObject(current, {
+            slideId: slide.id,
+            objectId: obj.id,
+            newCoordinates: { x: obj.x + delta.x, y: obj.y + delta.y },
+          });
+        }
+        return current;
+      });
+    }, { signal });
   };
 
   const handleResizeEnd = (objectId: string, width: number, height: number) => {
@@ -119,8 +178,18 @@ function Workspace({ slide }: WorkspaceProps) {
   };
 
   return (
-    <div ref={workspace} className={styles.workspace} onClick={handleWorkspaceClick}>
+    <div
+      ref={workspace}
+      className={styles.workspace}
+      onClick={handleWorkspaceClick}
+      onMouseDownCapture={() => { dragged.current = false; }}
+      onClickCapture={event => {
+        // Клик после mouseup не должен снимать выделение группы.
+        if (dragged.current) event.stopPropagation();
+      }}
+    >
       <div 
+        ref={slideRef}
         className={styles.current_slide} 
         style={{ 
           ...getBackgroundStyle(), 
@@ -134,11 +203,13 @@ function Workspace({ slide }: WorkspaceProps) {
         {slide.objects?.map((object, index) => (
           <SlideObject 
             key={object.id ?? index} 
-            object={object} 
+            object={offset && selectedObjectIds.includes(object.id)
+              ? { ...object, x: object.x + offset.x, y: object.y + offset.y }
+              : object}
             scale={scale}
             isSelected={selectedObjectIds.includes(object.id)}
             onSelect={handleSelect}
-            onDragEnd={handleDragEnd}
+            onDragStart={handleDragStart}
             onResizeEnd={handleResizeEnd}
             onTextChange={handleTextChange}
           />

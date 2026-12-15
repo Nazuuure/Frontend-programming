@@ -10,7 +10,7 @@ type SlideObjectProps = {
   readOnly?: false;
   isSelected: boolean;
   onSelect: (objectId: string, shiftKey: boolean) => void;
-  onDragEnd: (id: string, x: number, y: number) => void;
+  onDragStart: (event: React.MouseEvent) => void;
   onResizeEnd: (id: string, width: number, height: number) => void;
   onTextChange?: (id: string, newContent: string) => void; 
 });
@@ -34,50 +34,15 @@ function SlideObject(props: SlideObjectProps) {
     width: `${object.width * scale}px`,
     height: `${object.height * scale}px`,
     pointerEvents: props.readOnly ? 'none' : undefined,
+    userSelect: isEditing ? 'text' : 'none',
     cursor: isEditing ? 'text' : isSelected ? 'move' : 'pointer',
     outline: isSelected ? `${2 * scale}px solid #2196f3` : 'none',
     zIndex: isSelected ? 10 : 1,
   };
 
   const handleMouseDown = (e: React.MouseEvent) => {
-    if (props.readOnly || isEditing) return;
-
-    e.stopPropagation();
-    if (e.shiftKey) {
-      e.preventDefault();
-      return;
-    }
-
-    const startX = e.clientX;
-    const startY = e.clientY;
-    const initialX = object.x;
-    const initialY = object.y;
-
-    const handleMouseMove = (moveEvent: MouseEvent) => {
-      const deltaX = (moveEvent.clientX - startX) / scale;
-      const deltaY = (moveEvent.clientY - startY) / scale;
-
-      const newX = Math.max(0, initialX + deltaX);
-      const newY = Math.max(0, initialY + deltaY);
-
-      if (objectRef.current) {
-        objectRef.current.style.left = `${newX * scale}px`;
-        objectRef.current.style.top = `${newY * scale}px`;
-      }
-    };
-
-    const handleMouseUp = (upEvent: MouseEvent) => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-
-      const deltaX = (upEvent.clientX - startX) / scale;
-      const deltaY = (upEvent.clientY - startY) / scale;
-      if (deltaX === 0 && deltaY === 0) return;
-      props.onDragEnd(object.id, Math.max(0, initialX + deltaX), Math.max(0, initialY + deltaY));
-    };
-
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
+    if (props.readOnly || isEditing || e.button !== 0) return;
+    if (isSelected && !e.shiftKey) props.onDragStart(e);
   };
 
   const handleResizeMouseDown = (e: React.MouseEvent) => {
