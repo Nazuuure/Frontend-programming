@@ -1,27 +1,25 @@
 import type { Presentation } from '../../types.js';
 import IconButton from './IconButton.js';
 import styles from './Toolbar.module.css';
-import SlideProperties from '../SlideProperties/SlideProperties.js';
 
 import { useCallback, useState, useRef } from 'react';
 import { dispatch, setPreviewMode, getState } from '../../editor.js';
 import { updatePresentationName, addSlide } from '../../types.js';
 import { 
-  dispatchSetSlideBackgroundColor, 
-  dispatchSetSlideBackgroundImage,
   dispatchAddTextObject,
   dispatchAddImageObject
 } from '../../functions/dispatchFunctions.js'; 
 import { savePresentationToLocalStorage } from '../../utils/storage.js';
 
 type ToolBarProps = {
+    toolsRef: React.Ref<HTMLDivElement>;
     presentation: Presentation;
     currentSlideId: string | undefined;
     onSelectSlide: (id: string) => void;
     onDeleteSlide: (id: string) => void;
 }
 
-function ToolBar({ presentation, currentSlideId, onSelectSlide, onDeleteSlide }: ToolBarProps) {
+function ToolBar({ toolsRef, presentation, currentSlideId, onSelectSlide, onDeleteSlide }: ToolBarProps) {
   const slide = presentation.slides.find((slide) => slide.id === currentSlideId);
 
   const [isEditing, setIsEditing] = useState(false);
@@ -145,13 +143,7 @@ function ToolBar({ presentation, currentSlideId, onSelectSlide, onDeleteSlide }:
         <IconButton icon="text" label="Добавить текст" disabled={!slide} onClick={handleAddText} />
         <IconButton icon="image" label="Добавить изображение" disabled={!slide} onClick={handleTriggerFileInput} />
         <input hidden type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" />
-        {slide && (
-          <SlideProperties
-            slide={slide}
-            onColorChange={color => dispatch(dispatchSetSlideBackgroundColor, { slideId: slide.id, color })}
-            onImageChange={imageUrl => dispatch(dispatchSetSlideBackgroundImage, { slideId: slide.id, imageUrl })}
-          />
-        )}
+        <div ref={toolsRef} className={styles.tools} />
       </aside>
     </>
   );

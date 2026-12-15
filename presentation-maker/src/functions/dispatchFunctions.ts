@@ -1,4 +1,4 @@
-import type { Presentation, Slide } from "../types.js";
+import type { GradientAxis, GradientType, Presentation, Slide } from "../types.js";
 import {
     setSlideBackgroundColor,
     setSlideBackgroundImage,
@@ -107,10 +107,10 @@ function dispatchSetSlideBackgroundImage(
 
 function dispatchSetSlideBackgroundGradient(
     presentation: Presentation, 
-    params: { slideId: string; colors: string[]; angle?: number }
+    params: { slideId: string; colors: string[]; angle?: number; gradientType?: GradientType; axis?: GradientAxis }
 ): Presentation {
     return updateSlideInPresentation(presentation, params.slideId, (slide) => 
-        setSlideBackgroundGradient(slide, params.colors, params.angle)
+        setSlideBackgroundGradient(slide, params.colors, params.angle, params.gradientType, params.axis)
     );
 }
 

@@ -15,6 +15,7 @@ interface AppProps {
 function App({ presentation }: AppProps) {
   const [selectedSlideId, setSelectedSlideId] = useState<string | undefined>(presentation.slides[0]?.id);
 
+  const [tools, setTools] = useState<HTMLDivElement | null>(null);
   const previewMode = getPreviewMode();
   useEffect(() => {
     if (previewMode) return;
@@ -82,6 +83,7 @@ function App({ presentation }: AppProps) {
   return (
     <div className={styles.appContainer}>
       <Toolbar
+        toolsRef={setTools}
         presentation={presentation}
         currentSlideId={selectedSlideId}
         onSelectSlide={setSelectedSlideId}
@@ -94,7 +96,7 @@ function App({ presentation }: AppProps) {
           onSelectSlide={setSelectedSlideId}
           onDeleteSlide={handleDeleteSlide}
         />
-        {selectedSlide ? (<Workspace key={selectedSlide.id} slide={selectedSlide} />) : (<div className={styles.empty}>Добавьте слайд с помощью кнопки «+» справа</div>)}
+        {selectedSlide ? (<Workspace tools={tools} key={selectedSlide.id} slide={selectedSlide} />) : (<div className={styles.empty}>Добавьте слайд с помощью кнопки «+» справа</div>)}
       </div>
     </div>
   );

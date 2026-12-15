@@ -1,4 +1,4 @@
-import type { Slide } from "../types/slide.js"
+import type { GradientAxis, GradientType, Slide } from "../types/slide.js"
 import type { Presentation } from "../types/presentation.js"
 
 function generateSlideId(parentId: string): string {
@@ -111,15 +111,13 @@ function setSlideBackgroundImage(slide: Slide, imageUrl: string): Slide {
     }
 }
 
-function setSlideBackgroundGradient(slide: Slide, colors: string[], angle?: number): Slide {
-    if (!angle) {
-        angle = 0
-    }
-    
+function setSlideBackgroundGradient(slide: Slide, colors: string[], angle = 0, gradientType?: GradientType, axis?: GradientAxis): Slide {
     return {
         ...slide,
         background: {
             type: "gradient",
+            ...(axis && { axis }),
+            ...(gradientType && { gradientType }),
             colors: colors,
             angle: angle
         }

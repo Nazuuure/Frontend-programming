@@ -1,3 +1,4 @@
+import { getBackgroundStyle } from '../../utils/background.js';
 import type { Slide } from '../../types.js';
 import SlideObject from '../SlideObject/SlideObject.js';
 import styles from './SlidePreview.module.css';
@@ -11,15 +12,6 @@ type SlidePreviewProps = {
 };
 
 function SlidePreview({ slide, slideCount, isSelected, onSelect, onDelete }: SlidePreviewProps) {
-  const background = slide.background;
-
-  const getBackgroundStyle = () => {
-    if (background?.type === 'color') return { backgroundColor: background.color };
-    if (background?.type === 'gradient') return { backgroundImage: `linear-gradient(${background.angle ?? 0}deg, ${background.colors.join(', ')})` };
-    if (background?.type === 'image') return { backgroundImage: `url(${background.url})`, backgroundSize: 'cover' };
-    return { backgroundColor: '#ffffff' };
-  };
-
   const PREVIEW_SCALE = 0.25;
 
   return (
@@ -33,7 +25,7 @@ function SlidePreview({ slide, slideCount, isSelected, onSelect, onDelete }: Sli
       <div
         className={`${styles.slide} ${isSelected ? styles.active : ""}`}
         style={{ 
-          ...getBackgroundStyle(), 
+          ...getBackgroundStyle(slide.background),
           position: 'relative', 
           overflow: 'hidden',
           width: 800 * PREVIEW_SCALE,

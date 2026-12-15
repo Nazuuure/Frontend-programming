@@ -1,6 +1,8 @@
+import SlideProperties from '../SlideProperties/SlideProperties.js';
+import { getBackgroundStyle } from '../../utils/background.js';
 // src/components/Workspace/Workspace.tsx
 import { useState, useEffect, useRef } from 'react';
-import type { Slide } from '../../types.js';
+import type { GradientBackground, Slide } from '../../types.js';
 import SlideObject from '../SlideObject/SlideObject.js';
 import TextStylePanel from '../TextStylePanel/TextStylePanel.js';
 import { dispatch } from '../../editor.js';
@@ -13,9 +15,11 @@ import styles from './Workspace.module.css';
 
 type WorkspaceProps = {
   slide: Slide;
+  tools: HTMLDivElement | null;
 };
 
-function Workspace({ slide }: WorkspaceProps) {
+function Workspace({ slide, tools }: WorkspaceProps) {
+  const [preview, setPreview] = useState<GradientBackground | null>(null);
   const workspace = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
 
@@ -70,15 +74,6 @@ function Workspace({ slide }: WorkspaceProps) {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [selectedObjectIds, slide.id]);
-
-  const background = slide.background;
-
-  const getBackgroundStyle = () => {
-    if (background?.type === 'color') return { backgroundColor: background.color };
-    if (background?.type === 'gradient') return { backgroundImage: `linear-gradient(${background.angle ?? 0}deg, ${background.colors.join(', ')})` };
-    if (background?.type === 'image') return { backgroundImage: `url(${background.url})`, backgroundSize: 'cover' };
-    return { backgroundColor: '#ffffff' };
-  };
 
   const slideRef = useRef<HTMLDivElement>(null);
   const dragController = useRef<AbortController | null>(null);
@@ -199,7 +194,7 @@ function Workspace({ slide }: WorkspaceProps) {
         ref={slideRef}
         className={styles.current_slide} 
         style={{ 
-          ...getBackgroundStyle(), 
+          ...getBackgroundStyle(selectedObjectIds.length ? slide.background : preview ?? slide.background),
           position: 'relative', 
           overflow: 'hidden',
           width: 800 * scale,
@@ -207,6 +202,9 @@ function Workspace({ slide }: WorkspaceProps) {
         }}
         onClick={handleWorkspaceClick}
       >
+        {tools && selectedObjectIds.length === 0 && (
+          <SlideProperties tools={tools} slide={slide} onPreview={setPreview} />
+        )}
         {slide.objects?.map((object, index) => (
           <SlideObject 
             key={object.id ?? index} 

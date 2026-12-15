@@ -1,3 +1,4 @@
+import { getBackgroundStyle } from '../../utils/background.js';
 // src/components/PreviewOverlay/PreviewOverlay.tsx
 import type { Presentation } from '../../types.js';
 import Button from '../Button/Button.js';
@@ -59,16 +60,6 @@ function PreviewOverlay({ presentation, onClose }: PreviewOverlayProps) {
     }
   };
 
-  const getBackgroundStyle = () => {
-    if (!currentSlide) return { backgroundColor: '#ffffff' };
-    const background = currentSlide.background;
-
-    if (background?.type === 'color') return { backgroundColor: background.color };
-    if (background?.type === 'gradient') return { backgroundImage: `linear-gradient(${background.angle ?? 0}deg, ${background.colors.join(', ')})` };
-    if (background?.type === 'image') return { backgroundImage: `url(${background.url})`, backgroundSize: 'cover' };
-    return { backgroundColor: '#ffffff' };
-  };
-
   if (!currentSlide) {
     return (
       <div className={styles.overlay}>
@@ -95,7 +86,7 @@ function PreviewOverlay({ presentation, onClose }: PreviewOverlayProps) {
         <div
           className={styles.fullscreenSlide}
           style={{
-            ...getBackgroundStyle(),
+            ...getBackgroundStyle(currentSlide.background),
             position: 'relative',
             overflow: 'hidden',
             width: `${800 * scale}px`,
