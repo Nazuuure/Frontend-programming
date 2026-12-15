@@ -1,0 +1,74 @@
+.panel {
+  position: absolute;
+  top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  padding: 6px;
+  background: white;
+  border: 1px solid #dde1ec;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #21294a0d;
+}
+
+.panel :is(select, input, button) {
+  box-sizing: border-box;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: 14px 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+
+.panel select {
+  width: 156px;
+  min-width: 0;
+  padding: 0 6px;
+}
+
+.size {
+  display: flex;
+  background: #f3f4fa;
+  border-radius: 6px;
+}
+
+.size button {
+  width: 30px;
+  font-size: 18px;
+}
+
+.size button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+.size input {
+  width: 40px;
+  text-align: center;
+  appearance: textfield;
+  cursor: text;
+}
+
+.size input::-webkit-inner-spin-button,
+.size input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.panel input[type="color"] {
+  flex: none;
+  width: 34px;
+  padding: 2px 4px;
+}
+
+.panel :is(button:enabled, select, input[type="color"]):hover {
+  background: #efedff;
+  color: #5545cc;
+}
+
+.panel :focus-visible {
+  outline: 2px solid #6255df;
+}

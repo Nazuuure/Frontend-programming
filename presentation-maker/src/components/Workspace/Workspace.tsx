@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import type { Slide } from '../../types.js';
 import SlideObject from '../SlideObject/SlideObject.js';
+import TextStylePanel from '../TextStylePanel/TextStylePanel.js';
 import { dispatch } from '../../editor.js';
 import { 
   dispatchMoveObject, 
@@ -29,6 +30,9 @@ function Workspace({ slide }: WorkspaceProps) {
   }, []);
 
   const [selectedObjectIds, setSelectedObjectIds] = useState<string[]>([]);
+  const selectedObject = selectedObjectIds.length === 1
+    ? slide.objects?.find(obj => obj.id === selectedObjectIds[0])
+    : undefined;
 
   const handleSelect = (objectId: string, shiftKey: boolean) => {
     if (!shiftKey) {
@@ -188,6 +192,9 @@ function Workspace({ slide }: WorkspaceProps) {
         if (dragged.current) event.stopPropagation();
       }}
     >
+      {selectedObject?.type === 'text' && (
+        <TextStylePanel key={selectedObject.id} slideId={slide.id} object={selectedObject} />
+      )}
       <div 
         ref={slideRef}
         className={styles.current_slide} 

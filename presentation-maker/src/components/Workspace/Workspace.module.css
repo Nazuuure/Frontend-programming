@@ -1,9 +1,11 @@
 .workspace {
+  position: relative;
   display: grid;
   place-items: center;
   flex: 1;
   min-width: 0;
   padding: clamp(8px, 2vw, 24px);
+  padding-top: 66px;
 }
 
 .current_slide {
