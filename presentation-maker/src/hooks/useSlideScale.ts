@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 export function useSlideScale() {
-  const workspace = useRef<HTMLElement>(null);
+  const workspace = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
 
   useEffect(() => {

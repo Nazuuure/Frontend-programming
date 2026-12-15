@@ -93,7 +93,7 @@ function App({ presentation }: AppProps) {
         onSelectSlide={setSelectedSlideId}
         onDeleteSlide={handleDeleteSlide}
       />
-      <main className={styles.mainArea}>
+      <div className={styles.mainArea}>
         <SlideList 
           presentation={presentation} 
           selectedSlideId={selectedSlideId ?? undefined}
@@ -101,7 +101,7 @@ function App({ presentation }: AppProps) {
           onDeleteSlide={handleDeleteSlide}
         />
         {selectedSlide ? (<Workspace tools={tools} key={selectedSlide.id} slide={selectedSlide} />) : (<div className={styles.empty}>Добавьте слайд с помощью кнопки «+» справа</div>)}
-      </main>
+      </div>
     </div>
   );
 }

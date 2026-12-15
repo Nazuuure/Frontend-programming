@@ -73,14 +73,14 @@ function SlideProperties({ slide, tools, onPreview }: Props) {
   }
 
   const controls = (
-    <div className={styles.panel} role="group" aria-label="Фон слайда"
+    <div className={styles.panel} role="group"
       onKeyDown={event => {
         if (event.key !== 'Escape') event.stopPropagation();
       }}>
       <hr />
       <IconButton icon="color" label="Цвет фона" swatch={color}
         onClick={() => colorInput.current?.click()} />
-      <input hidden ref={colorInput} type="color" aria-label="Цвет фона" value={color}
+      <input hidden ref={colorInput} type="color" title="Цвет фона" value={color}
         onChange={event => {
           setShowGradient(false);
           dispatch(dispatchSetSlideBackgroundColor, { slideId, color: event.target.value });
@@ -104,7 +104,7 @@ function SlideProperties({ slide, tools, onPreview }: Props) {
           <IconButton icon="radial" label="Радиальный градиент" pressed={gradientType === 'radial'}
             onClick={() => changeGradient({ gradientType: 'radial' })} />
           {colors.map((value, index) => (
-            <input key={index} type="color" aria-label={`Цвет градиента ${index + 1}`}
+            <input key={index} type="color"
               title={index === 0 ? 'Начальный цвет' : 'Конечный цвет'} value={value}
               onChange={event => changeGradient({
                 colors: colors.map((item, i) => i === index ? event.target.value : item),
@@ -112,7 +112,7 @@ function SlideProperties({ slide, tools, onPreview }: Props) {
           ))}
           {gradientType === 'linear' && (
             <label>
-              <input type="range" min="0" max="360" aria-label="Угол градиента" value={Math.round(angle)}
+              <input type="range" min="0" max="360" title="Угол градиента" value={Math.round(angle)}
                 onChange={event => {
                   const value = event.target.valueAsNumber;
                   changeGradient({ angle: value, axis: rotateAxis(axis, value) });

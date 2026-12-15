@@ -32,8 +32,7 @@ function Workspace({ slide, tools }: WorkspaceProps) {
   }, [slide.id]);
 
   return (
-    <section
-      aria-label="Рабочая область"
+    <div
       ref={workspace}
       className={styles.workspace}
       onClick={handleWorkspaceClick}
@@ -77,7 +76,7 @@ function Workspace({ slide, tools }: WorkspaceProps) {
           );
         })}
       </div>
-    </section>
+    </div>
   );
 }
 

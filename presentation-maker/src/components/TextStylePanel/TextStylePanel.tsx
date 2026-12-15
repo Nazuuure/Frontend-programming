@@ -34,17 +34,17 @@ function TextStylePanel({ slideId, object }: TextStylePanelProps) {
   }
 
   return (
-    <div className={styles.panel} role="group" aria-label="Свойства текста"
+    <div className={styles.panel} role="group"
       onKeyDown={event => event.stopPropagation()}>
-      <select aria-label="Шрифт" value={fontFamily}
+      <select title="Шрифт" value={fontFamily}
         onChange={event => updateStyle({ fontFamily: event.target.value })}>
         {!fonts.includes(fontFamily) && <option>{fontFamily}</option>}
         {fonts.map(font => <option key={font} style={{ fontFamily: font }}>{font}</option>)}
       </select>
       <div className={styles.size}>
-        <button type="button" aria-label="Уменьшить шрифт" disabled={fontSize <= minSize}
+        <button type="button" title="Уменьшить шрифт" disabled={fontSize <= minSize}
           onClick={() => changeSize(fontSize - 1)}>−</button>
-        <input ref={sizeInput} type="number" aria-label="Размер шрифта"
+        <input ref={sizeInput} type="number" title="Размер шрифта"
           min={minSize} max={maxSize} defaultValue={fontSize}
           onChange={event => {
             const value = event.target.valueAsNumber;
@@ -59,10 +59,10 @@ function TextStylePanel({ slideId, object }: TextStylePanelProps) {
             if (event.key === 'Enter') event.currentTarget.blur();
           }}
         />
-        <button type="button" aria-label="Увеличить шрифт" disabled={fontSize >= maxSize}
+        <button type="button" title="Увеличить шрифт" disabled={fontSize >= maxSize}
           onClick={() => changeSize(fontSize + 1)}>+</button>
       </div>
-      <input type="color" aria-label="Цвет текста" title="Цвет текста" value={fontColor}
+      <input type="color" title="Цвет текста" value={fontColor}
         onChange={event => updateStyle({ fontColor: event.target.value })} />
     </div>
   );

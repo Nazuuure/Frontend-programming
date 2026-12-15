@@ -13,7 +13,7 @@ type Props = {
 export default function IconButton({ icon, label, onClick, disabled, swatch, pressed }: Props) {
   return (
     <button type="button" className={styles.button} data-icon={icon}
-      aria-pressed={pressed} aria-label={label} title={label} onClick={onClick} disabled={disabled}>
+      aria-pressed={pressed} title={label} onClick={onClick} disabled={disabled}>
       <span className={styles.icon} aria-hidden="true" style={{ maskImage: `url("${icons[icon]}")` }} />
       {swatch && <span className={styles.swatch} aria-hidden="true" style={{ backgroundColor: swatch }} />}
     </button>

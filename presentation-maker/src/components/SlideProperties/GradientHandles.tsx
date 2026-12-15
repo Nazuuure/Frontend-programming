@@ -37,7 +37,7 @@ export default function GradientHandles({ axis, colors, onPreview, onCommit }: P
         const label = key === 'start' ? 'Начало градиента' : 'Конец градиента';
         const point = current[key];
         return (
-          <button key={key} className={styles.handle} aria-label={label} title={label}
+          <button key={key} className={styles.handle} title={label}
             style={{
               left: `clamp(10px, ${point.x / 8}%, 100% - 10px)`,
               top: `clamp(10px, ${point.y / 4.5}%, 100% - 10px)`,

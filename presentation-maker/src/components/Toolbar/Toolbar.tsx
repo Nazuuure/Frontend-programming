@@ -126,7 +126,7 @@ function ToolBar({
       <header className={styles.header}>
         {isEditing ? (
           <>
-            <input autoFocus aria-label="Название презентации" value={name}
+            <input autoFocus title="Название презентации" value={name}
               onChange={event => setName(event.target.value)}
               onKeyDown={event => {
                 if (event.key === 'Enter') handleSaveName();
@@ -141,7 +141,7 @@ function ToolBar({
           {presentation.slides.findIndex(item => item.id === currentSlideId) + 1} / {presentation.slides.length}
         </span>
       </header>
-      <aside className={styles.toolbar} aria-label="Инструменты редактора">
+      <div className={styles.toolbar}>
         <IconButton icon="play" label="Показать презентацию" onClick={() => setPreviewMode(true)} disabled={!slide || isExporting} />
         <IconButton icon="pdf" label={isExporting ? 'Создаётся PDF…' : 'Экспорт PDF'}
           onClick={() => exportToPdf(presentation)} disabled={!slide || isExporting} />
@@ -157,7 +157,7 @@ function ToolBar({
         <IconButton icon="image" label="Добавить изображение" disabled={!slide} onClick={handleTriggerFileInput} />
         <input hidden type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" />
         <div ref={toolsRef} className={styles.tools} />
-      </aside>
+      </div>
     </>
   );
 }
