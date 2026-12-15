@@ -1,5 +1,6 @@
 import type { Presentation } from '../../types.js';
 import IconButton from './IconButton.js';
+import { usePdfExport } from '../../hooks/usePdfExport.js';
 import styles from './Toolbar.module.css';
 
 import { useCallback, useState, useRef } from 'react';
@@ -28,6 +29,7 @@ function ToolBar({
   canUndo, canRedo, onUndo, onRedo,
 }: ToolBarProps) {
   const slide = presentation.slides.find((slide) => slide.id === currentSlideId);
+  const { exportToPdf, isExporting } = usePdfExport();
 
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(presentation.name);
@@ -140,7 +142,9 @@ function ToolBar({
         </span>
       </header>
       <aside className={styles.toolbar} aria-label="Инструменты редактора">
-        <IconButton icon="play" label="Показать презентацию" onClick={() => setPreviewMode(true)} disabled={!slide} />
+        <IconButton icon="play" label="Показать презентацию" onClick={() => setPreviewMode(true)} disabled={!slide || isExporting} />
+        <IconButton icon="pdf" label={isExporting ? 'Создаётся PDF…' : 'Экспорт PDF'}
+          onClick={() => exportToPdf(presentation)} disabled={!slide || isExporting} />
         <IconButton icon="save" label="Сохранить презентацию" onClick={handleSavePresentation} />
         <IconButton icon="rename" label="Переименовать презентацию" onClick={handleOpenRename} />
         <IconButton icon="undo" label="Отменить (Ctrl+Z)" onClick={onUndo} disabled={!canUndo} />

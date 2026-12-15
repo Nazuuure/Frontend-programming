@@ -1,3 +1,4 @@
+export { default as pdf } from './pdf.svg';
 export { default as undo } from './undo.svg';
 export { default as redo } from './redo.svg';
 export { default as gradient } from './gradient.svg';

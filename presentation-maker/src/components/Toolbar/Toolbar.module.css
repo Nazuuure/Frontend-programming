@@ -103,7 +103,6 @@
 }
 
 .button[data-icon="play"] {
-  grid-column: 1 / -1;
   background: #6051db;
   color: white;
 }
