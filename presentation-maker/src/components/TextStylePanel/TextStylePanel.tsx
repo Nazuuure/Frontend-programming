@@ -1,7 +1,7 @@
+import { useAppDispatch } from '../../store/hooks.js';
+import { updateTextObjectStyle } from '../../store/slices/presentationSlice.js';
 import { useEffect, useRef, useState } from 'react';
 import type { TextObject, TextStylesOptions } from '../../types.js';
-import { dispatch } from '../../editor.js';
-import { dispatchUpdateTextObjectStyle } from '../../functions/dispatchFunctions.js';
 import styles from './TextStylePanel.module.css';
 
 const fonts = ['Arial', 'Calibri', 'Georgia', 'Times New Roman', 'Verdana', 'Courier New', 'Segoe UI'];
@@ -14,6 +14,7 @@ type TextStylePanelProps = {
 };
 
 function TextStylePanel({ slideId, object }: TextStylePanelProps) {
+  const dispatch = useAppDispatch();
   const [values, setValues] = useState(object);
   if (values !== object) setValues(object);
   const { fontFamily, fontColor, fontSize } = values;
@@ -24,7 +25,7 @@ function TextStylePanel({ slideId, object }: TextStylePanelProps) {
   }, [object.id, object.fontSize]);
 
   function updateStyle(newStyles: TextStylesOptions) {
-    dispatch(dispatchUpdateTextObjectStyle, { slideId, objectId: object.id, newStyles });
+    dispatch(updateTextObjectStyle({ slideId, objectId: object.id, newStyles }));
   }
 
   function changeSize(value: number) {

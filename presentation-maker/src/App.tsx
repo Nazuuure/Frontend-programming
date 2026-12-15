@@ -1,6 +1,6 @@
-import { useCallback, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import type { RootState } from './store/index.js';
+import { getPresentation, getActiveSlide, getIsPreviewMode } from './store/slices/selectors.js';
 import { useAppDispatch } from './store/hooks.js';
 import { setActiveSlide, setPreviewMode } from './store/slices/presentationSlice.js';
 import Toolbar from './components/Toolbar/Toolbar.js';
@@ -8,22 +8,16 @@ import SlideList from './components/SlideList/SlideList.js';
 import Workspace from './components/Workspace/Workspace.js';
 import PreviewOverlay from './components/PreviewOverlay/PreviewOverlay.js';
 import styles from './App.module.css';
-import { dispatch as editWithHistory } from './editor.js';
-import { removeSlides } from './functions/slide.js';
 import { useHistoryUI } from './hooks/useHistoryUI.js';
 
 function App() {
   const dispatch = useAppDispatch();
-  const presentation = useSelector((state: RootState) => state.presentation.presentation);
-  const activeId = useSelector((state: RootState) => state.presentation.activeSlideId);
-  const previewMode = useSelector((state: RootState) => state.presentation.isPreviewMode);
+  const presentation = useSelector(getPresentation);
+  const previewMode = useSelector(getIsPreviewMode);
+  const selectedSlide = useSelector(getActiveSlide);
   const slides = presentation?.slides;
-  const selectedSlide = slides?.find(slide => slide.id === activeId);
   const selectedSlideId = selectedSlide?.id;
-  const setSelectedSlideId = useCallback((id: string | undefined) => {
-    if (id !== undefined) dispatch(setActiveSlide(id));
-  }, [dispatch]);
-  const history = useHistoryUI(setSelectedSlideId);
+  const history = useHistoryUI();
 
   const [tools, setTools] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -43,7 +37,7 @@ function App() {
       }
 
       if (nextIndex !== currentIndex) {
-        setSelectedSlideId(slides[nextIndex].id);
+        dispatch(setActiveSlide(slides[nextIndex].id));
       }
     };
 
@@ -66,7 +60,7 @@ function App() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [selectedSlideId, slides, previewMode, setSelectedSlideId]);
+  }, [selectedSlideId, slides, previewMode, dispatch]);
 
   if (!presentation) return <div>Загрузка...</div>;
 
@@ -79,17 +73,6 @@ function App() {
     );
   }
 
-  function handleDeleteSlide(slideId: string) {
-    if (!slides) return;
-    const index = slides.findIndex(slide => slide.id === slideId);
-    if (index < 0) return;
-
-    editWithHistory(removeSlides, [slideId]);
-    if (slideId === selectedSlideId) {
-      setSelectedSlideId(slides[index + 1]?.id ?? slides[index - 1]?.id);
-    }
-  }
-
   return (
     <div className={styles.appContainer}>
       <Toolbar
@@ -97,16 +80,9 @@ function App() {
         toolsRef={setTools}
         presentation={presentation}
         currentSlideId={selectedSlideId}
-        onSelectSlide={setSelectedSlideId}
-        onDeleteSlide={handleDeleteSlide}
       />
       <div className={styles.mainArea}>
-        <SlideList 
-          presentation={presentation} 
-          selectedSlideId={selectedSlideId ?? undefined}
-          onSelectSlide={setSelectedSlideId}
-          onDeleteSlide={handleDeleteSlide}
-        />
+        <SlideList presentation={presentation} selectedSlideId={selectedSlideId} />
         {selectedSlide ? (<Workspace tools={tools} key={selectedSlide.id} slide={selectedSlide} />) : (<div className={styles.empty}>Добавьте слайд с помощью кнопки «+» справа</div>)}
       </div>
     </div>

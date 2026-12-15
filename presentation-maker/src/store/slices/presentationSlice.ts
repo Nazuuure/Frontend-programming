@@ -9,8 +9,6 @@ export interface PresentationState {
   presentation: Presentation | null;
   activeSlideId: string | null;
   selectedObjectIds: string[];
-  canUndo: boolean;
-  canRedo: boolean;
   isPreviewMode: boolean;
 }
 
@@ -18,8 +16,6 @@ const initialState: PresentationState = {
   presentation: null,
   activeSlideId: null,
   selectedObjectIds: [],
-  canUndo: false,
-  canRedo: false,
   isPreviewMode: false,
 };
 
@@ -54,20 +50,15 @@ const presentationSlice = createSlice({
       return { ...initialState, presentation: payload, activeSlideId: payload.slides[0]?.id ?? null };
     },
 
-    applyEditorChange(state, { payload }: PayloadAction<Presentation>) {
-      state.presentation = payload;
-      const active = payload.slides.find(slide => slide.id === state.activeSlideId);
-      if (!active) {
-        selectSlide(state, payload.slides[0]?.id ?? null);
-      } else if (state.selectedObjectIds.length) {
-        state.selectedObjectIds = state.selectedObjectIds.filter(id =>
-          active.objects.some(object => object.id === id)
-        );
-      }
-    },
     setActiveSlide(state, { payload }: PayloadAction<string>) {
       if (state.presentation?.slides.some(slide => slide.id === payload)) {
         selectSlide(state, payload);
+      }
+    },
+    selectObject(state, { payload }: PayloadAction<string>) {
+      const active = state.presentation?.slides.find(slide => slide.id === state.activeSlideId);
+      if (active?.objects.some(object => object.id === payload)) {
+        state.selectedObjectIds = [payload];
       }
     },
     toggleSelectObject(state, { payload }: PayloadAction<string>) {
@@ -79,12 +70,6 @@ const presentationSlice = createSlice({
     },
     clearSelection(state) {
       state.selectedObjectIds = [];
-    },
-    setCanUndo(state, action: PayloadAction<boolean>) {
-      state.canUndo = action.payload;
-    },
-    setCanRedo(state, action: PayloadAction<boolean>) {
-      state.canRedo = action.payload;
     },
     setPreviewMode(state, action: PayloadAction<boolean>) {
       state.isPreviewMode = action.payload;
@@ -150,6 +135,27 @@ const presentationSlice = createSlice({
       },
       reducer: insertObject,
     },
+    removeSelectedObjects(state) {
+      const slide = state.presentation?.slides.find(s => s.id === state.activeSlideId);
+      if (!slide || !state.selectedObjectIds.length) return;
+      const selected = new Set(state.selectedObjectIds);
+      slide.objects = slide.objects.filter(object => !selected.has(object.id));
+      state.selectedObjectIds = [];
+    },
+    moveObjects(state, { payload }: PayloadAction<{
+      slideId: string;
+      objectIds: string[];
+      delta: { x: number; y: number };
+    }>) {
+      const slide = state.presentation?.slides.find(s => s.id === payload.slideId);
+      if (!slide) return;
+      const ids = new Set(payload.objectIds);
+      for (const object of slide.objects) {
+        if (!ids.has(object.id)) continue;
+        object.x += payload.delta.x;
+        object.y += payload.delta.y;
+      }
+    },
     removeObject(state, { payload }: PayloadAction<ObjectTarget>) {
       if (!state.presentation) return;
       state.presentation = edit.dispatchRemoveObject(state.presentation, payload);
@@ -173,8 +179,9 @@ const presentationSlice = createSlice({
 });
 
 export const {
-  setPresentation, applyEditorChange, setActiveSlide, toggleSelectObject, clearSelection,
-  setCanUndo, setCanRedo, setPreviewMode, updatePresentationName,
+  setPresentation, setActiveSlide, selectObject, toggleSelectObject, clearSelection,
+  removeSelectedObjects, moveObjects,
+  setPreviewMode, updatePresentationName,
   addSlide, duplicateSlide, moveSlide, removeSlides,
   addTextObject, addImageObject, removeObject, moveObject, resizeObject,
   updateTextObjectContent, updateTextObjectStyle, setSlideBackgroundColor,

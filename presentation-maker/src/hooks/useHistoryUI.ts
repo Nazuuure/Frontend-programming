@@ -1,29 +1,18 @@
-import { useCallback, useEffect, useState } from 'react';
-import {
-  addEditorChangeHandler, getHistoryState, getPreviewMode, getState, redo, undo,
-} from '../editor.js';
+import { useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import { getCanUndo, getCanRedo, getIsPreviewMode } from '../store/slices/selectors.js';
+import { useAppDispatch } from '../store/hooks.js';
+import { redo, undo } from '../store/slices/historySlice.js';
 
-export function useHistoryUI(selectSlide: (id: string | undefined) => void) {
-  const [history, setHistory] = useState(getHistoryState);
-
-  useEffect(() => addEditorChangeHandler(() => setHistory(getHistoryState())), []);
-
-  const restore = useCallback((action: () => void) => {
-    const before = getState();
-    action();
-    const after = getState();
-    if (!before || !after || before === after) return;
-
-    const changed = after.slides.find(slide => !before.slides.includes(slide));
-    if (changed) selectSlide(changed.id);
-  }, [selectSlide]);
-
-  const onUndo = useCallback(() => restore(undo), [restore]);
-  const onRedo = useCallback(() => restore(redo), [restore]);
+export function useHistoryUI() {
+  const dispatch = useAppDispatch();
+  const canUndo = useSelector(getCanUndo);
+  const canRedo = useSelector(getCanRedo);
+  const previewMode = useSelector(getIsPreviewMode);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (getPreviewMode() || event.isComposing || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+      if (previewMode || event.isComposing || event.altKey || !(event.ctrlKey || event.metaKey)) return;
       const target = event.target;
       if (target instanceof HTMLElement && (target.isContentEditable ||
         target.matches('textarea, input[type="number"], input[type="text"], input:not([type])'))) return;
@@ -32,13 +21,12 @@ export function useHistoryUI(selectSlide: (id: string | undefined) => void) {
       const y = event.code === 'KeyY' || event.key.toLowerCase() === 'y';
       if (!z && !y) return;
       event.preventDefault();
-      if (y || event.shiftKey) onRedo();
-      else onUndo();
+      dispatch(y || event.shiftKey ? redo() : undo());
     }
 
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
-  }, [onUndo, onRedo]);
+  }, [dispatch, previewMode]);
 
-  return { ...history, onUndo, onRedo };
+  return { canUndo, canRedo, onUndo: () => dispatch(undo()), onRedo: () => dispatch(redo()) };
 }

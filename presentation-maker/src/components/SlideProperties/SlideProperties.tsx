@@ -1,16 +1,16 @@
+import { useAppDispatch } from '../../store/hooks.js';
+import {
+  clearSlideBackground,
+  setSlideBackgroundColor,
+  setSlideBackgroundGradient,
+  setSlideBackgroundImage,
+} from '../../store/slices/presentationSlice.js';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { GradientBackground, Slide } from '../../types.js';
 import { axisAngle, centeredAxis, rotateAxis } from '../../utils/background.js';
 import IconButton from '../Toolbar/IconButton.js';
 import GradientHandles from './GradientHandles.js';
-import { dispatch } from '../../editor.js';
-import {
-  dispatchClearSlideBackground,
-  dispatchSetSlideBackgroundColor,
-  dispatchSetSlideBackgroundGradient,
-  dispatchSetSlideBackgroundImage,
-} from '../../functions/dispatchFunctions.js';
 import styles from './SlideProperties.module.css';
 
 type Props = {
@@ -20,6 +20,7 @@ type Props = {
 };
 
 function SlideProperties({ slide, tools, onPreview }: Props) {
+  const dispatch = useAppDispatch();
   const [showGradient, setShowGradient] = useState(false);
   const colorInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -44,7 +45,7 @@ function SlideProperties({ slide, tools, onPreview }: Props) {
   }, [editing]);
 
   function changeGradient(changes: Partial<GradientBackground>) {
-    dispatch(dispatchSetSlideBackgroundGradient, { slideId, colors, angle, gradientType, axis, ...changes });
+    dispatch(setSlideBackgroundGradient({ slideId, colors, angle, gradientType, axis, ...changes }));
   }
 
   function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -65,7 +66,7 @@ function SlideProperties({ slide, tools, onPreview }: Props) {
       image.onerror = () => alert('Не удалось открыть изображение.');
       image.onload = () => {
         setShowGradient(false);
-        dispatch(dispatchSetSlideBackgroundImage, { slideId, imageUrl });
+        dispatch(setSlideBackgroundImage({ slideId, imageUrl }));
       };
       image.src = imageUrl;
     };
@@ -83,7 +84,7 @@ function SlideProperties({ slide, tools, onPreview }: Props) {
       <input hidden ref={colorInput} type="color" aria-label="Цвет фона" value={color}
         onChange={event => {
           setShowGradient(false);
-          dispatch(dispatchSetSlideBackgroundColor, { slideId, color: event.target.value });
+          dispatch(setSlideBackgroundColor({ slideId, color: event.target.value }));
         }} />
       <IconButton icon="background" label="Добавить фоновое изображение"
         onClick={() => fileInput.current?.click()} />
@@ -94,7 +95,7 @@ function SlideProperties({ slide, tools, onPreview }: Props) {
       }} />
       <IconButton icon="clear" label="Убрать фон" onClick={() => {
         setShowGradient(false);
-        dispatch(dispatchClearSlideBackground, { slideId });
+        dispatch(clearSlideBackground({ slideId }));
       }} />
       {editing && (
         <>

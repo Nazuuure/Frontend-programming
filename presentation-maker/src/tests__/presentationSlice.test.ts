@@ -16,13 +16,11 @@ describe('presentationSlice', () => {
     const store = configureStore({ reducer });
     store.dispatch(actions.addSlide());
     expect(store.getState().presentation).toBeNull();
-    store.dispatch(actions.setCanUndo(true));
-    store.dispatch(actions.setCanRedo(true));
     store.dispatch(actions.setPreviewMode(true));
-    expect(store.getState()).toMatchObject({ canUndo: true, canRedo: true, isPreviewMode: true });
+    expect(store.getState()).toMatchObject({ isPreviewMode: true });
     store.dispatch(actions.setPresentation({ id: 'empty', name: '', slides: [] }));
     expect(store.getState()).toMatchObject({
-      activeSlideId: null, selectedObjectIds: [], canUndo: false, canRedo: false, isPreviewMode: false,
+      activeSlideId: null, selectedObjectIds: [], isPreviewMode: false,
     });
   });
 
