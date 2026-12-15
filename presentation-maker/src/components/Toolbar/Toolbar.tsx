@@ -3,7 +3,7 @@ import IconButton from './IconButton.js';
 import styles from './Toolbar.module.css';
 import SlideProperties from '../SlideProperties/SlideProperties.js';
 
-import { useState, useRef } from 'react';
+import { useCallback, useState, useRef } from 'react';
 import { dispatch, setPreviewMode, getState } from '../../editor.js';
 import { updatePresentationName, addSlide } from '../../types.js';
 import { 
@@ -57,53 +57,36 @@ function ToolBar({ presentation, currentSlideId, onSelectSlide, onDeleteSlide }:
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+  const handleFileChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
     if (!file || !currentSlideId) return;
 
+    if (!file.type.startsWith('image/')) {
+      alert('Выберите файл изображения.');
+      return;
+    }
+
     const reader = new FileReader();
-    reader.readAsDataURL(file);
-    
+    reader.onerror = () => alert('Не удалось прочитать файл.');
     reader.onload = () => {
-      const base64String = reader.result as string;
+      const imageUrl = reader.result;
+      if (typeof imageUrl !== 'string') return;
+
       const img = new Image();
-      img.src = base64String;
-      
+      img.onerror = () => alert('Не удалось открыть изображение. Проверьте файл или выберите другой.');
       img.onload = () => {
-        const MAX_SIZE = 300;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > height) {
-          if (width > MAX_SIZE) {
-            height = Math.round((height * MAX_SIZE) / width);
-            width = MAX_SIZE;
-          }
-        } else {
-          if (height > MAX_SIZE) {
-            width = Math.round((width * MAX_SIZE) / height);
-            height = MAX_SIZE;
-          }
-        }
-
         dispatch(dispatchAddImageObject, {
           slideId: currentSlideId,
-          imageUrl: base64String,
-          size: {
-            width: width,
-            height: height
-          },
-          coordinates: {
-            x: 10,
-            y: 10
-          }
+          imageUrl,
+          size: { width: 300, height: 200 },
+          coordinates: { x: 200, y: 150 },
         });
-        if (fileInputRef.current) {
-          fileInputRef.current.value = '';
-        }
       };
+      img.src = imageUrl;
     };
-  };
+    reader.readAsDataURL(file);
+  }, [currentSlideId]);
 
   const handleOpenRename = () => {
     setName(presentation.name);
