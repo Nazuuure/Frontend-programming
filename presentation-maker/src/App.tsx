@@ -1,44 +1,49 @@
-import type { Presentation } from './types.js';
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import type { RootState } from './store/index.js';
+import { useAppDispatch } from './store/hooks.js';
+import { setActiveSlide, setPreviewMode } from './store/slices/presentationSlice.js';
 import Toolbar from './components/Toolbar/Toolbar.js';
 import SlideList from './components/SlideList/SlideList.js';
 import Workspace from './components/Workspace/Workspace.js';
 import PreviewOverlay from './components/PreviewOverlay/PreviewOverlay.js';
 import styles from './App.module.css';
-import { dispatch, setPreviewMode, getPreviewMode } from './editor.js';
+import { dispatch as editWithHistory } from './editor.js';
 import { removeSlides } from './functions/slide.js';
 import { useHistoryUI } from './hooks/useHistoryUI.js';
 
-interface AppProps {
-  presentation: Presentation;
-}
-
-function App({ presentation }: AppProps) {
-  const [activeId, setSelectedSlideId] = useState<string | undefined>(presentation.slides[0]?.id);
-  const selectedSlide = presentation.slides.find(slide => slide.id === activeId) ?? presentation.slides[0];
+function App() {
+  const dispatch = useAppDispatch();
+  const presentation = useSelector((state: RootState) => state.presentation.presentation);
+  const activeId = useSelector((state: RootState) => state.presentation.activeSlideId);
+  const previewMode = useSelector((state: RootState) => state.presentation.isPreviewMode);
+  const slides = presentation?.slides;
+  const selectedSlide = slides?.find(slide => slide.id === activeId);
   const selectedSlideId = selectedSlide?.id;
+  const setSelectedSlideId = useCallback((id: string | undefined) => {
+    if (id !== undefined) dispatch(setActiveSlide(id));
+  }, [dispatch]);
   const history = useHistoryUI(setSelectedSlideId);
 
   const [tools, setTools] = useState<HTMLDivElement | null>(null);
-  const previewMode = getPreviewMode();
   useEffect(() => {
-    if (previewMode) return;
+    if (previewMode || !slides) return;
 
     const directionSlide = (direction: 'next' | 'prev') => {
-      if (!selectedSlideId || presentation.slides.length <= 1) return;
+      if (!selectedSlideId || slides.length <= 1) return;
 
-      const currentIndex = presentation.slides.findIndex(s => s.id === selectedSlideId);
+      const currentIndex = slides.findIndex(s => s.id === selectedSlideId);
       if (currentIndex === -1) return;
 
       let nextIndex = currentIndex;
-      if (direction === 'next' && currentIndex < presentation.slides.length - 1) {
+      if (direction === 'next' && currentIndex < slides.length - 1) {
         nextIndex = currentIndex + 1;
       } else if (direction === 'prev' && currentIndex > 0) {
         nextIndex = currentIndex - 1;
       }
 
       if (nextIndex !== currentIndex) {
-        setSelectedSlideId(presentation.slides[nextIndex].id);
+        setSelectedSlideId(slides[nextIndex].id);
       }
     };
 
@@ -61,23 +66,25 @@ function App({ presentation }: AppProps) {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [selectedSlideId, presentation.slides, previewMode]);
+  }, [selectedSlideId, slides, previewMode, setSelectedSlideId]);
+
+  if (!presentation) return <div>Загрузка...</div>;
 
   if (previewMode) {
     return (
       <PreviewOverlay
         presentation={presentation}
-        onClose={() => setPreviewMode(false)}
+        onClose={() => dispatch(setPreviewMode(false))}
       />
     );
   }
 
   function handleDeleteSlide(slideId: string) {
-    const slides = presentation.slides;
+    if (!slides) return;
     const index = slides.findIndex(slide => slide.id === slideId);
     if (index < 0) return;
 
-    dispatch(removeSlides, [slideId]);
+    editWithHistory(removeSlides, [slideId]);
     if (slideId === selectedSlideId) {
       setSelectedSlideId(slides[index + 1]?.id ?? slides[index - 1]?.id);
     }

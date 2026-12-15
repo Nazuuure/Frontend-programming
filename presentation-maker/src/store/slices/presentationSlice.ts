@@ -53,6 +53,18 @@ const presentationSlice = createSlice({
     setPresentation(_, { payload }: PayloadAction<Presentation>) {
       return { ...initialState, presentation: payload, activeSlideId: payload.slides[0]?.id ?? null };
     },
+
+    applyEditorChange(state, { payload }: PayloadAction<Presentation>) {
+      state.presentation = payload;
+      const active = payload.slides.find(slide => slide.id === state.activeSlideId);
+      if (!active) {
+        selectSlide(state, payload.slides[0]?.id ?? null);
+      } else if (state.selectedObjectIds.length) {
+        state.selectedObjectIds = state.selectedObjectIds.filter(id =>
+          active.objects.some(object => object.id === id)
+        );
+      }
+    },
     setActiveSlide(state, { payload }: PayloadAction<string>) {
       if (state.presentation?.slides.some(slide => slide.id === payload)) {
         selectSlide(state, payload);
@@ -81,7 +93,7 @@ const presentationSlice = createSlice({
     updatePresentationName(state, { payload }: PayloadAction<string>) {
       if (state.presentation) state.presentation = rename(state.presentation, payload);
     },
-    // Случайные ID создаём один раз при подготовке действия, до вызова редьюсера.
+
     addSlide: {
       prepare() {
         return { payload: slides.generateSlideId('slide') };
@@ -117,7 +129,6 @@ const presentationSlice = createSlice({
       const removed = new Set(payload.slideIds);
       if (!list.some(slide => removed.has(slide.id))) return;
       if (index >= 0 && removed.has(list[index].id)) {
-        // Выбираем ближайший оставшийся слайд справа, затем слева.
         const next = list.slice(index + 1).find(slide => !removed.has(slide.id));
         const previous = list.slice(0, index).reverse().find(slide => !removed.has(slide.id));
         selectSlide(state, next?.id ?? previous?.id ?? null);
@@ -125,7 +136,6 @@ const presentationSlice = createSlice({
       state.presentation = slides.removeSlides(state.presentation, payload.slideIds);
     },
 
-    // На пустом слайде модификатор создаёт только новый объект с его ID и стилями.
     addTextObject: {
       prepare({ slideId, options }: Parameters<typeof edit.dispatchAddTextObject>[1]) {
         const slide = objects.addTextObject({ id: slideId, objects: [] }, options);
@@ -163,7 +173,7 @@ const presentationSlice = createSlice({
 });
 
 export const {
-  setPresentation, setActiveSlide, toggleSelectObject, clearSelection,
+  setPresentation, applyEditorChange, setActiveSlide, toggleSelectObject, clearSelection,
   setCanUndo, setCanRedo, setPreviewMode, updatePresentationName,
   addSlide, duplicateSlide, moveSlide, removeSlides,
   addTextObject, addImageObject, removeObject, moveObject, resizeObject,

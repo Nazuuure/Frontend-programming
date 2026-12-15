@@ -1,19 +1,21 @@
-import type { Presentation } from './types.js'
+import type { Presentation } from './types.js';
+import { store } from './store/index.js';
+import { applyEditorChange, setPresentation, setPreviewMode as changePreview } from './store/slices/presentationSlice.js';
 
-let currentPresentation: Presentation | null = null;
+// До переноса истории в Redux сохраняем здесь только снимки для отмены и повтора.
 const past: Presentation[] = [];
 const future: Presentation[] = [];
 const handlers = new Set<() => void>();
 
 function setInitialState(presentation: Presentation): void {
-  currentPresentation = presentation;
   past.length = 0;
   future.length = 0;
+  store.dispatch(setPresentation(presentation));
   notifyChange();
 }
 
 function getState(): Presentation | null {
-  return currentPresentation;
+  return store.getState().presentation.presentation;
 }
 
 function notifyChange() {
@@ -38,24 +40,27 @@ export function getHistoryState() {
 }
 
 export function undo() {
+  const currentPresentation = getState();
   if (!currentPresentation) return;
   const previous = past.pop();
   if (!previous) return;
   future.push(currentPresentation);
-  currentPresentation = previous;
+  store.dispatch(applyEditorChange(previous));
   notifyChange();
 }
 
 export function redo() {
+  const currentPresentation = getState();
   if (!currentPresentation) return;
   const next = future.pop();
   if (!next) return;
   past.push(currentPresentation);
-  currentPresentation = next;
+  store.dispatch(applyEditorChange(next));
   notifyChange();
 }
 
 function dispatch<P extends unknown[]>(modifier: (model: Presentation, ...args: P) => Presentation, ...args: P): void {
+  const currentPresentation = getState();
   if (!currentPresentation) {
     console.error('State is not initialized! Call setInitialState first.');
     return;
@@ -65,19 +70,16 @@ function dispatch<P extends unknown[]>(modifier: (model: Presentation, ...args: 
   if (next === currentPresentation) return;
   past.push(currentPresentation);
   future.length = 0;
-  currentPresentation = next;
+  store.dispatch(applyEditorChange(next));
   notifyChange();
 }
 
-let isPreviewMode = false;
-
 function setPreviewMode(mode: boolean): void {
-  isPreviewMode = mode;
-  notifyChange();
+  store.dispatch(changePreview(mode));
 }
 
 function getPreviewMode(): boolean {
-  return isPreviewMode;
+  return store.getState().presentation.isPreviewMode;
 }
 
 export { addEditorChangeHandler, dispatch, getPreviewMode, getState, setInitialState, setPreviewMode }
