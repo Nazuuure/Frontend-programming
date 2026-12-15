@@ -1,139 +1,80 @@
-import type { GradientAxis, GradientType, Slide } from "../types/slide.js"
-import type { Presentation } from "../types/presentation.js"
+import type { GradientAxis, GradientType, Slide } from '../types/slide.js';
+import type { Presentation } from '../types/presentation.js';
 
-function generateSlideId(parentId: string): string {
-  const randomPart = Math.random().toString(36).substring(0, 8)
-  return `${parentId}-${randomPart}`
-}
-
-function addSlide(presentation: Presentation): Presentation {
-    const newSlide: Slide = {
-        id: generateSlideId(presentation.id),
-        objects: []
-    }
-    
-    return {
-        ...presentation,
-        slides: [
-            ...(presentation.slides || []),
-            newSlide
-        ]
-    }
+function addSlide(presentation: Presentation, id: string): Presentation {
+    return { ...presentation, slides: [...presentation.slides, { id, objects: [] }] };
 }
 
 function removeSlides(presentation: Presentation, slideIds: string[]): Presentation {
-    if (!presentation.slides || slideIds.length == 0) {
-        return { ...presentation };
-    }
-
-    const slideIdSet = new Set(slideIds)
-    const filteredSlides = presentation.slides.filter(slide => !slideIdSet.has(slide.id));
-
-    return {
-        ...presentation,
-        slides: filteredSlides.length > 0 ? filteredSlides : []
-    }
+    const removedIds = new Set(slideIds);
+    return { ...presentation, slides: presentation.slides.filter((slide) => !removedIds.has(slide.id)) };
 }
 
 function moveSlide(presentation: Presentation, slideId: string, newIndex: number): Presentation {
-    if (!presentation.slides) {
-        return { ...presentation }
-    }
-
-    const currentSlideIndex = presentation.slides.findIndex(slide => slide.id == slideId);
-    
-    if (currentSlideIndex == -1) {
-        return { ...presentation }
-    }
-
-    const maxIndex = presentation.slides.length - 1;
-    const validNewIndex = Math.max(0, Math.min(newIndex, maxIndex));
-
-    if (currentSlideIndex == validNewIndex) {
-        return { ...presentation }
-    }
-
-    const slidesCopy = [...presentation.slides];
-    const [movedSlide] = slidesCopy.splice(currentSlideIndex, 1);
-
-    if (!movedSlide) {
-        return { ...presentation }
-    }
-
-    slidesCopy.splice(validNewIndex, 0, movedSlide);
-
-    return {
-        ...presentation,
-        slides: slidesCopy,
-    }
+    const slides = [...presentation.slides];
+    const index = slides.findIndex((slide) => slide.id === slideId);
+    if (index < 0) return { ...presentation };
+    const [slide] = slides.splice(index, 1);
+    slides.splice(Math.max(0, newIndex), 0, slide);
+    return { ...presentation, slides };
 }
 
-function duplicateSlide(presentation: Presentation, slideId: string): Presentation {
-    if (!presentation.slides) {
-        return { ...presentation }
-    }
-
-    const slidesCopy = [...presentation.slides];
-    const currentSlideIndex = slidesCopy.findIndex(slide => slide.id === slideId);
-    const currentSlideId = slidesCopy[currentSlideIndex]?.id;
-    if (currentSlideId && slidesCopy[currentSlideIndex]?.objects) {
-        const currentSlideCopy = {
-            ...slidesCopy[currentSlideIndex],
-            id: generateSlideId(currentSlideId),
-        };
-
-        slidesCopy.splice(currentSlideIndex + 1, 0, currentSlideCopy)
-        return {
-            ...presentation,
-            slides: slidesCopy
-        };
-    }
-    return { ...presentation }
+function duplicateSlide(presentation: Presentation, slideId: string, newId: string): Presentation {
+    const slides = [...presentation.slides];
+    const index = slides.findIndex((slide) => slide.id === slideId);
+    if (index < 0) return { ...presentation };
+    slides.splice(index + 1, 0, { ...slides[index], id: newId });
+    return { ...presentation, slides };
 }
 
 function setSlideBackgroundColor(slide: Slide, color: string): Slide {
     return {
         ...slide,
         background: {
-            type: "color",
-            color: color
-        }
-    }
+            type: 'color',
+            color,
+        },
+    };
 }
 
 function setSlideBackgroundImage(slide: Slide, imageUrl: string): Slide {
     return {
         ...slide,
         background: {
-            type: "image",
-            url: imageUrl
-        }
-    }
+            type: 'image',
+            url: imageUrl,
+        },
+    };
 }
 
-function setSlideBackgroundGradient(slide: Slide, colors: string[], angle = 0, gradientType?: GradientType, axis?: GradientAxis): Slide {
+function setSlideBackgroundGradient(
+    slide: Slide,
+    colors: string[],
+    angle = 0,
+    gradientType?: GradientType,
+    axis?: GradientAxis,
+): Slide {
     return {
         ...slide,
         background: {
-            type: "gradient",
+            type: 'gradient',
             ...(axis && { axis }),
             ...(gradientType && { gradientType }),
-            colors: colors,
-            angle: angle
-        }
-    }
+            colors,
+            angle,
+        },
+    };
 }
 
 function clearSlideBackground(slide: Slide): Slide {
     const newSlide = {
-        ...slide
-    }
-    delete newSlide.background
+        ...slide,
+    };
+    delete newSlide.background;
     return newSlide;
 }
 
-export { 
-    generateSlideId,
+export {
     addSlide,
     removeSlides,
     moveSlide,
@@ -141,5 +82,5 @@ export {
     setSlideBackgroundColor,
     setSlideBackgroundImage,
     setSlideBackgroundGradient,
-    clearSlideBackground
-}
+    clearSlideBackground,
+};

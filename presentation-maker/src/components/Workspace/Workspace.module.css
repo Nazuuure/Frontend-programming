@@ -1,14 +1,18 @@
 .workspace {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: 1;
-  min-width: 0;
-  padding: clamp(8px, 2vw, 24px);
-  padding-top: 66px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: 1;
+    min-width: 0;
+    padding: clamp(8px, 2vw, 24px);
+    padding-top: 66px;
 }
 
-.current_slide {
-  box-shadow: 0 8px 32px #21294a14, 0 1px 4px #21294a12;
-  background-color: white;
+.currentSlide {
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+        0 8px 32px #21294a14,
+        0 1px 4px #21294a12;
+    background-color: white;
 }

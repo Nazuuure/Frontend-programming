@@ -1,63 +1,54 @@
 .overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: #1a1a1a;
-  display: flex;
-  flex-direction: column;
-  z-index: 9999;
-  color: #ffffff;
-  font-family: sans-serif;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: #1a1a1a;
+    display: flex;
+    flex-direction: column;
+    z-index: 9999;
+    color: #ffffff;
+    font-family: sans-serif;
 }
 
 .topBar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 15px 30px;
-  background-color: #2a2a2a;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background-color: #2a2a2a;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
 }
 
 .counter {
-  font-size: 16px;
-  letter-spacing: 0.5px;
+    font-size: 16px;
+    letter-spacing: 0.5px;
 }
 
 .controls {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-
-.closeBtn {
-  background-color: #d32f2f;
-  color: white;
-}
-
-.closeBtn:hover {
-  background-color: #f44336;
+    display: flex;
+    gap: 12px;
+    align-items: center;
 }
 
 .slideContainer {
-  flex-grow: 1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  background-color: #111111;
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background-color: #111111;
 }
 
 .fullscreenSlide {
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-  background-color: #ffffff;
-  transition: transform 0.1s ease-out;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    background-color: #ffffff;
+    transition: transform 0.1s ease-out;
 }
 
 .noSlides {
-  font-size: 24px;
-  margin-bottom: 20px;
-  text-align: center;
+    font-size: 24px;
+    margin-bottom: 20px;
+    text-align: center;
 }

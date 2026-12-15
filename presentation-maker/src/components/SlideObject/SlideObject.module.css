@@ -1,13 +1,41 @@
 .resizeHandle {
-  touch-action: none;
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  box-sizing: border-box;
-  width: 10px;
-  height: 10px;
-  cursor: nwse-resize;
-  background-color: #2196f3;
-  border: 1px solid white;
-  box-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+    touch-action: none;
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    cursor: nwse-resize;
+    background-color: #2196f3;
+    border: 1px solid white;
+    box-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+}
+
+.image,
+.text {
+    width: 100%;
+    height: 100%;
+}
+
+.image {
+    display: block;
+    object-fit: contain;
+}
+
+.text {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+p.text {
+    overflow: hidden;
+}
+
+textarea.text {
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    resize: none;
 }

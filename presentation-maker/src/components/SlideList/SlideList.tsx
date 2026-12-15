@@ -7,25 +7,23 @@ type SlideListProps = {
     selectedSlideId: string | undefined;
     onDeleteSlide: (id: string) => void;
     onSelectSlide: (id: string) => void;
-}
+};
 
-function SlideList({presentation, selectedSlideId, onSelectSlide, onDeleteSlide}: SlideListProps) {
-  return (
-    <nav className={styles.slideList}>
-      {
-        presentation.slides.map((slide, index) => (
-          <SlidePreview
-            key={slide.id ?? index}
-            slide={slide}
-            slideCount={index + 1}
-            isSelected={slide.id === selectedSlideId}
-            onDelete={() => onDeleteSlide(slide.id)}
-            onSelect={() => onSelectSlide(slide.id)}
-          />
-        ))
-      }
-    </nav>
-  );
+function SlideList({ presentation, selectedSlideId, onSelectSlide, onDeleteSlide }: SlideListProps) {
+    return (
+        <nav className={styles.slideList}>
+            {presentation.slides.map((slide, index) => (
+                <SlidePreview
+                    key={slide.id}
+                    slide={slide}
+                    slideCount={index + 1}
+                    isSelected={slide.id === selectedSlideId}
+                    onDelete={() => onDeleteSlide(slide.id)}
+                    onSelect={() => onSelectSlide(slide.id)}
+                />
+            ))}
+        </nav>
+    );
 }
 
 export default SlideList;

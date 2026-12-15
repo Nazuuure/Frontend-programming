@@ -1,23 +1,6 @@
 import styles from './Button.module.css';
 
-type ButtonProps = {
-  onClick?: () => void;
-  children?: React.ReactNode;
-  disabled?: boolean;
-  className?: string;
-};
-
-function Button({ onClick, children, disabled, className }: ButtonProps) {
-  return (
-    <button 
-      type="button" 
-      onClick={onClick} 
-      disabled={disabled}
-      className={`${styles.button} ${className || ''}`}
-    >
-      {children}
-    </button>
-  );
+type ButtonProps = React.ComponentProps<'button'>;
+export default function Button({ className = styles.button, ...props }: ButtonProps) {
+    return <button type="button" className={className} {...props} />;
 }
-
-export default Button;

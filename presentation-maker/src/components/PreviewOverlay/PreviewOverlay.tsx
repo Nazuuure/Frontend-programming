@@ -1,118 +1,48 @@
-import { getBackgroundStyle } from '../../utils/background.js'
-import { useEffect, useState } from 'react'
-import type { Presentation } from '../../types.js'
-import Button from '../Button/Button.js'
-import SlideObject from '../SlideObject/SlideObject.js'
-import styles from './PreviewOverlay.module.css'
+import SlideView from '../SlideView/SlideView.js';
+import { usePreview } from '../../hooks/usePreview.js';
+import type { Presentation } from '../../types.js';
+import Button from '../Button/Button.js';
+import styles from './PreviewOverlay.module.css';
 
 type PreviewOverlayProps = {
-	presentation: Presentation
-	onClose: () => void
-}
+    presentation: Presentation;
+    onClose: () => void;
+};
 
 function PreviewOverlay({ presentation, onClose }: PreviewOverlayProps) {
-	const [slideIndex, setSlideIndex] = useState(0)
-	const [scale, setScale] = useState(1)
+    const { slideIndex, scale, onNext, onPrev } = usePreview(presentation.slides.length, onClose);
+    const currentSlide = presentation.slides[slideIndex];
+    if (!currentSlide) {
+        return (
+            <div className={styles.overlay}>
+                <div className={styles.noSlides}>Нет слайдов для показа</div>
+                <Button onClick={onClose}>Закрыть</Button>
+            </div>
+        );
+    }
 
-	const currentSlide = presentation.slides[slideIndex]
+    return (
+        <div className={styles.overlay}>
+            <div className={styles.topBar}>
+                <div className={styles.counter}>
+                    Слайд {slideIndex + 1} из {presentation.slides.length}
+                </div>
+                <div className={styles.controls}>
+                    <Button onClick={onPrev} disabled={slideIndex === 0}>
+                        {'<'}
+                    </Button>
+                    <Button onClick={onClose}>Закрыть</Button>
+                    <Button onClick={onNext} disabled={slideIndex === presentation.slides.length - 1}>
+                        {'>'}
+                    </Button>
+                </div>
+            </div>
 
-	useEffect(() => {
-		const calculateScale = () => {
-			const baseWidth = 800
-			const baseHeight = 450
-
-			const scaleX = (window.innerWidth * 0.9) / baseWidth
-			const scaleY = (window.innerHeight * 0.85) / baseHeight
-
-			setScale(Math.min(scaleX, scaleY))
-		}
-
-		calculateScale()
-		window.addEventListener('resize', calculateScale)
-		return () => window.removeEventListener('resize', calculateScale)
-	}, [])
-
-	useEffect(() => {
-		const handleKeyDown = (e: KeyboardEvent) => {
-			if (e.key === 'Escape') {
-				onClose()
-			} else if (e.key === 'ArrowRight' || e.key === ' ') {
-				setSlideIndex(index =>
-					Math.min(index + 1, Math.max(0, presentation.slides.length - 1)),
-				)
-			} else if (e.key === 'ArrowLeft') {
-				setSlideIndex(index => Math.max(0, index - 1))
-			}
-		}
-
-		window.addEventListener('keydown', handleKeyDown)
-		return () => window.removeEventListener('keydown', handleKeyDown)
-	}, [onClose, presentation.slides.length])
-
-	const onNext = () => {
-		if (slideIndex < presentation.slides.length - 1) {
-			setSlideIndex(slideIndex + 1)
-		}
-	}
-
-	const onPrev = () => {
-		if (slideIndex > 0) {
-			setSlideIndex(slideIndex - 1)
-		}
-	}
-
-	if (!currentSlide) {
-		return (
-			<div className={styles.overlay}>
-				<div className={styles.noSlides}>Нет слайдов для показа</div>
-				<Button onClick={onClose}>CLOSE</Button>
-			</div>
-		)
-	}
-
-	return (
-		<div className={styles.overlay}>
-			<div className={styles.topBar}>
-				<div className={styles.counter}>
-					Слайд {slideIndex + 1} из {presentation.slides.length}
-				</div>
-				<div className={styles.controls}>
-					<Button onClick={onPrev} disabled={slideIndex === 0}>
-						{'<'}
-					</Button>
-					<Button onClick={onClose}>CLOSE</Button>
-					<Button
-						onClick={onNext}
-						disabled={slideIndex === presentation.slides.length - 1}
-					>
-						{'>'}
-					</Button>
-				</div>
-			</div>
-
-			<div className={styles.slideContainer}>
-				<div
-					className={styles.fullscreenSlide}
-					style={{
-						...getBackgroundStyle(currentSlide.background),
-						position: 'relative',
-						overflow: 'hidden',
-						width: `${800 * scale}px`,
-						height: `${450 * scale}px`,
-					}}
-				>
-					{currentSlide.objects?.map((object, index) => (
-						<SlideObject
-							key={object.id ?? index}
-							object={object}
-							scale={scale}
-							readOnly
-						/>
-					))}
-				</div>
-			</div>
-		</div>
-	)
+            <div className={styles.slideContainer}>
+                <SlideView slide={currentSlide} scale={scale} className={styles.fullscreenSlide} />
+            </div>
+        </div>
+    );
 }
 
-export default PreviewOverlay
+export default PreviewOverlay;

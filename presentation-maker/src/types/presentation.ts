@@ -1,9 +1,9 @@
-import type { Slide } from "./slide.js"
+import type { Slide } from './slide.js';
 
 type Presentation = {
-    id: string
-    name: string
-    slides: Slide[]
-}
+    id: string;
+    name: string;
+    slides: Slide[];
+};
 
-export type { Presentation }
+export type { Presentation };
