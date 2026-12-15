@@ -9,7 +9,7 @@ type SlideObjectProps = {
 } & ({ readOnly: true } | {
   readOnly?: false;
   isSelected: boolean;
-  onSelect: () => void;
+  onSelect: (objectId: string, shiftKey: boolean) => void;
   onDragEnd: (id: string, x: number, y: number) => void;
   onResizeEnd: (id: string, width: number, height: number) => void;
   onTextChange?: (id: string, newContent: string) => void; 
@@ -43,7 +43,10 @@ function SlideObject(props: SlideObjectProps) {
     if (props.readOnly || isEditing) return;
 
     e.stopPropagation();
-    props.onSelect();
+    if (e.shiftKey) {
+      e.preventDefault();
+      return;
+    }
 
     const startX = e.clientX;
     const startY = e.clientY;
@@ -69,6 +72,7 @@ function SlideObject(props: SlideObjectProps) {
 
       const deltaX = (upEvent.clientX - startX) / scale;
       const deltaY = (upEvent.clientY - startY) / scale;
+      if (deltaX === 0 && deltaY === 0) return;
       props.onDragEnd(object.id, Math.max(0, initialX + deltaX), Math.max(0, initialY + deltaY));
     };
 
@@ -113,10 +117,9 @@ function SlideObject(props: SlideObjectProps) {
   };
 
   const handleDoubleClick = (e: React.MouseEvent) => {
-    if (!props.readOnly && object.type === 'text') {
+    if (!props.readOnly && !e.shiftKey && object.type === 'text') {
       e.stopPropagation();
       setIsEditing(true);
-      props.onSelect();
     }
   };
 
@@ -142,7 +145,7 @@ function SlideObject(props: SlideObjectProps) {
       onDoubleClick={handleDoubleClick}
       onClick={props.readOnly ? undefined : (e) => {
         e.stopPropagation(); 
-        props.onSelect();
+        if (!isEditing) props.onSelect(object.id, e.shiftKey);
       }}
     >
       {object.type === 'image' ? (

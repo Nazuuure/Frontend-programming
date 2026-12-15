@@ -15,11 +15,22 @@ type WorkspaceProps = {
 };
 
 function Workspace({ slide }: WorkspaceProps) {
-  const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
+  const [selectedObjectIds, setSelectedObjectIds] = useState<string[]>([]);
+
+  const handleSelect = (objectId: string, shiftKey: boolean) => {
+    if (!shiftKey) {
+      setSelectedObjectIds([objectId]);
+      return;
+    }
+
+    setSelectedObjectIds(ids => ids.includes(objectId)
+      ? ids.filter(id => id !== objectId)
+      : [...ids, objectId]);
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!selectedObjectId) return;
+      if (selectedObjectIds.length === 0) return;
 
       const target = e.target as HTMLElement;
       if (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT') {
@@ -28,11 +39,11 @@ function Workspace({ slide }: WorkspaceProps) {
 
       if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
-        dispatch(dispatchRemoveObject, {
-          slideId: slide.id,
-          objectId: selectedObjectId,
-        });
-        setSelectedObjectId(null);
+        dispatch(presentation => selectedObjectIds.reduce(
+          (current, objectId) => dispatchRemoveObject(current, { slideId: slide.id, objectId }),
+          presentation
+        ));
+        setSelectedObjectIds([]);
       }
     };
 
@@ -41,7 +52,7 @@ function Workspace({ slide }: WorkspaceProps) {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [selectedObjectId, slide.id]);
+  }, [selectedObjectIds, slide.id]);
 
   const background = slide.background;
 
@@ -90,8 +101,8 @@ function Workspace({ slide }: WorkspaceProps) {
     });
   };
 
-  const handleWorkspaceClick = () => {
-    setSelectedObjectId(null);
+  const handleWorkspaceClick = (event: React.MouseEvent) => {
+    if (event.target === event.currentTarget) setSelectedObjectIds([]);
   };
 
   return (
@@ -105,19 +116,15 @@ function Workspace({ slide }: WorkspaceProps) {
           width: '800px',
           height: '450px' 
         }}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) {
-            handleWorkspaceClick();
-          }
-        }}
+        onClick={handleWorkspaceClick}
       >
         {slide.objects?.map((object, index) => (
           <SlideObject 
             key={object.id ?? index} 
             object={object} 
             scale={1}
-            isSelected={object.id === selectedObjectId}
-            onSelect={() => setSelectedObjectId(object.id)}
+            isSelected={selectedObjectIds.includes(object.id)}
+            onSelect={handleSelect}
             onDragEnd={handleDragEnd}
             onResizeEnd={handleResizeEnd}
             onTextChange={handleTextChange}
