@@ -1,7 +1,16 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { SlideObject as SlideObjectType } from '../../types.js';
 import TextInput from '../TextInput/TextInput.js';
 import styles from './SlideObject.module.css';
+
+const MIN_SIZE = 30;
+
+type Size = { width: number; height: number };
+type ResizeData = Size & {
+  startX: number;
+  startY: number;
+  controller: AbortController;
+};
 
 type SlideObjectProps = {
   object: SlideObjectType;
@@ -18,7 +27,11 @@ type SlideObjectProps = {
 function SlideObject(props: SlideObjectProps) {
   const { object, scale = 1 } = props;
   const isSelected = !props.readOnly && props.isSelected;
-  const objectRef = useRef<HTMLDivElement>(null);
+  const resizeRef = useRef<ResizeData | null>(null);
+  const [previewSize, setPreviewSize] = useState<Size | null>(null);
+  const size = previewSize ?? object;
+
+  useEffect(() => () => resizeRef.current?.controller.abort(), []);
   
   const [isEditing, setIsEditing] = useState(false);
 
@@ -31,8 +44,8 @@ function SlideObject(props: SlideObjectProps) {
     position: 'absolute',
     left: `${object.x * scale}px`,
     top: `${object.y * scale}px`,
-    width: `${object.width * scale}px`,
-    height: `${object.height * scale}px`,
+    width: `${size.width * scale}px`,
+    height: `${size.height * scale}px`,
     pointerEvents: props.readOnly ? 'none' : undefined,
     userSelect: isEditing ? 'text' : 'none',
     cursor: isEditing ? 'text' : isSelected ? 'move' : 'pointer',
@@ -47,38 +60,52 @@ function SlideObject(props: SlideObjectProps) {
 
   const handleResizeMouseDown = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (props.readOnly) return;
+    if (props.readOnly || e.button !== 0 || !scale) return;
     e.preventDefault();
 
-    const startX = e.clientX;
-    const startY = e.clientY;
-    const initialWidth = object.width;
-    const initialHeight = object.height;
+    const controller = new AbortController();
+    const { signal } = controller;
+    resizeRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      width: object.width,
+      height: object.height,
+      controller,
+    };
 
-    const handleResizeMouseMove = (moveEvent: MouseEvent) => {
-      const deltaX = (moveEvent.clientX - startX) / scale;
-      const deltaY = (moveEvent.clientY - startY) / scale;
+    const getSize = (event: MouseEvent) => {
+      const start = resizeRef.current;
+      if (!start) return null;
+      const width = start.width + (event.clientX - start.startX) / scale;
+      const height = start.height + (event.clientY - start.startY) / scale;
 
-      const newWidth = Math.max(20, initialWidth + deltaX);
-      const newHeight = Math.max(20, initialHeight + deltaY);
+      // Маркер должен оставаться доступным внутри слайда.
+      return {
+        width: Math.max(MIN_SIZE, Math.min(width, 800 - object.x)),
+        height: Math.max(MIN_SIZE, Math.min(height, 450 - object.y)),
+      };
+    };
 
-      if (objectRef.current) {
-        objectRef.current.style.width = `${newWidth * scale}px`;
-        objectRef.current.style.height = `${newHeight * scale}px`;
+    const stopResize = () => {
+      controller.abort();
+      resizeRef.current = null;
+      setPreviewSize(null);
+    };
+
+    document.addEventListener('mousemove', event => {
+      setPreviewSize(getSize(event));
+    }, { signal });
+
+    document.addEventListener('mouseup', event => {
+      if (event.button !== 0) return;
+      const result = getSize(event);
+      stopResize();
+      if (result && (result.width !== object.width || result.height !== object.height)) {
+        props.onResizeEnd(object.id, result.width, result.height);
       }
-    };
+    }, { signal });
 
-    const handleResizeMouseUp = (upEvent: MouseEvent) => {
-      document.removeEventListener('mousemove', handleResizeMouseMove);
-      document.removeEventListener('mouseup', handleResizeMouseUp);
-
-      const deltaX = (upEvent.clientX - startX) / scale;
-      const deltaY = (upEvent.clientY - startY) / scale;
-      props.onResizeEnd(object.id, Math.max(20, initialWidth + deltaX), Math.max(20, initialHeight + deltaY));
-    };
-
-    document.addEventListener('mousemove', handleResizeMouseMove);
-    document.addEventListener('mouseup', handleResizeMouseUp);
+    window.addEventListener('blur', stopResize, { signal });
   };
 
   const handleDoubleClick = (e: React.MouseEvent) => {
@@ -104,7 +131,6 @@ function SlideObject(props: SlideObjectProps) {
 
   return (
     <div
-      ref={objectRef}
       style={objectStyle}
       onMouseDown={handleMouseDown}
       onDoubleClick={handleDoubleClick}
@@ -153,6 +179,7 @@ function SlideObject(props: SlideObjectProps) {
               fontSize: `${(object.fontSize ?? 16) * scale}px`,
               color: object.fontColor ?? '#000000',
               margin: 0,
+              overflow: 'hidden',
               whiteSpace: 'pre-wrap',
             }}
           >
@@ -164,16 +191,9 @@ function SlideObject(props: SlideObjectProps) {
       {isSelected && !isEditing && (
         <div
           className={styles.resizeHandle}
-          style={{
-            position: 'absolute',
-            bottom: 0,
-            right: 0,
-            width: `${10 * scale}px`,
-            height: `${10 * scale}px`,
-            background: '#2196f3',
-            cursor: 'nwse-resize',
-          }}
           onMouseDown={handleResizeMouseDown}
+          onClick={event => event.stopPropagation()}
+          onDoubleClick={event => event.stopPropagation()}
         />
       )}
     </div>
