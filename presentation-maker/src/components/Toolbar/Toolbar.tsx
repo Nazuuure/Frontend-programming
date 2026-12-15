@@ -1,11 +1,11 @@
 import type { Presentation } from '../../types.js';
-import Button from '../Button/Button.tsx';
+import Button from '../Button/Button.js';
 import styles from './Toolbar.module.css';
-import SlideProperties from '../SlideProperties/SlideProperties.tsx';
-import TextInput from '../TextInput/TextInput.tsx';
-import { useState, useEffect, useRef } from 'react'; // Добавили useRef
+import SlideProperties from '../SlideProperties/SlideProperties.js';
+import TextInput from '../TextInput/TextInput.js';
+import { useState, useRef } from 'react';
 import { dispatch, setPreviewMode, getState } from '../../editor.js';
-import { updatePresentationName, addSlide, removeSlides } from '../../types.js'; 
+import { updatePresentationName, addSlide } from '../../types.js';
 import { 
   dispatchSetSlideBackgroundColor, 
   dispatchSetSlideBackgroundImage,
@@ -17,10 +17,11 @@ import { savePresentationToLocalStorage } from '../../utils/storage.js';
 type ToolBarProps = {
     presentation: Presentation;
     currentSlideId: string | undefined;
-    onSelectSlide: (id: string | undefined) => void;
+    onSelectSlide: (id: string) => void;
+    onDeleteSlide: (id: string) => void;
 }
 
-function ToolBar({ presentation, currentSlideId, onSelectSlide }: ToolBarProps) {
+function ToolBar({ presentation, currentSlideId, onSelectSlide, onDeleteSlide }: ToolBarProps) {
   const slide = presentation.slides.find((slide) => slide.id === currentSlideId);
 
   const [isEditing, setIsEditing] = useState(false);
@@ -58,7 +59,7 @@ function ToolBar({ presentation, currentSlideId, onSelectSlide }: ToolBarProps) 
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file || !currentSlideId) return;
 
     const reader = new FileReader();
     reader.readAsDataURL(file);
@@ -104,10 +105,6 @@ function ToolBar({ presentation, currentSlideId, onSelectSlide }: ToolBarProps) 
     };
   };
 
-  useEffect(() => {
-    setName(presentation.name);
-  }, [presentation.name]);
-
   const handleOpenRename = () => {
     setName(presentation.name);
     setIsEditing(!isEditing);
@@ -127,22 +124,6 @@ function ToolBar({ presentation, currentSlideId, onSelectSlide }: ToolBarProps) 
       const newSlide = updatedPresentation.slides[updatedPresentation.slides.length - 1];
       onSelectSlide(newSlide.id);
     }
-  };
-
-  const handleDeleteSlide = () => {
-    if (!currentSlideId) return;
-    const deletingIndex = presentation.slides.findIndex((s) => s.id === currentSlideId);
-    dispatch(removeSlides, [currentSlideId]);
-    const updatedPresentation = getState();
-    if (!updatedPresentation || updatedPresentation.slides.length === 0) {
-      onSelectSlide(undefined);
-      return;
-    }
-    const nextSelectIndex = deletingIndex < updatedPresentation.slides.length 
-      ? deletingIndex 
-      : updatedPresentation.slides.length - 1;
-    const nextSlide = updatedPresentation.slides[nextSelectIndex];
-    onSelectSlide(nextSlide?.id);
   };
 
   const handleSavePresentation = () => {
@@ -177,7 +158,7 @@ function ToolBar({ presentation, currentSlideId, onSelectSlide }: ToolBarProps) 
           </div>
           <Button onClick={() => setPreviewMode(true)}>PREVIEW</Button>
           <Button onClick={handleAddSlide}>ADD SLIDE</Button>
-          <Button onClick={handleDeleteSlide}>DEL SLIDE</Button>
+          <Button disabled={!currentSlideId} onClick={() => currentSlideId && onDeleteSlide(currentSlideId)}>DEL SLIDE</Button>
           <Button onClick={handleAddText}>ADD TEXT</Button>
           <Button onClick={handleTriggerFileInput}>ADD IMG</Button>
           <input 

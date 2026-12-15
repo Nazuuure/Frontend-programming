@@ -1,5 +1,5 @@
-import type { Slide } from "../types/slide"
-import type { Presentation } from "../types/presentation"
+import type { Slide } from "../types/slide.js"
+import type { Presentation } from "../types/presentation.js"
 
 function generateSlideId(parentId: string): string {
   const randomPart = Math.random().toString(36).substring(0, 8)

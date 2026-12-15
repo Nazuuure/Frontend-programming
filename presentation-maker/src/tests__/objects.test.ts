@@ -1,165 +1,89 @@
-import { describe, test, expect } from 'vitest'
+import { describe, expect, test } from 'vitest'
+import {
+	addImageObject,
+	addTextObject,
+	moveObject,
+	removeObject,
+	resizeObject,
+	updateTextObjectStyle,
+} from '../functions/objects.js'
 import { createPresentation } from '../functions/presentation.js'
-import { addTextObject, addImageObject, removeObject, moveObject, resizeObject, updateTextObjectStyle } from '../functions/objects.js'
+import { checkImmutable } from './checkImmutable.test.ts'
+
+const text = {
+	content: 'Hello World!',
+	x: 10,
+	y: 20,
+	width: 100,
+	height: 100,
+	fontFamily: 'sans-serif',
+	fontSize: 14,
+	fontColor: '#000000',
+}
+
+function emptySlide() {
+	return createPresentation('Original').slides[0]
+}
 
 describe('Object', () => {
-    test('TextObject was successfully added', () => {
-        const presentation = createPresentation('My Presentation')
-        if (presentation.slides) {
-            const slideCopy = presentation.slides[0]
-            if (slideCopy) {
+	test('adds text', () => {
+		const result = checkImmutable(emptySlide(), s => addTextObject(s, text))
+		expect(result.objects).toStrictEqual([
+			{ type: 'text', ...text, id: expect.any(String) },
+		])
+	})
 
-                const updatedSlide = addTextObject(slideCopy, {content: "Hello World!", x: 0, y: 0, width: 100, height: 100, fontFamily: "sans-serif", fontSize: 14, fontColor: "#000000"})
-                expect(updatedSlide.objects).not.toStrictEqual(slideCopy.objects)
+	test('adds an image', () => {
+		const size = { width: 100, height: 100 }
+		const position = { x: 10, y: 20 }
+		const result = checkImmutable(emptySlide(), s =>
+			addImageObject(s, 'photo.png', size, position),
+		)
+		expect(result.objects).toStrictEqual([
+			{
+				type: 'image',
+				imageUrl: 'photo.png',
+				...size,
+				...position,
+				id: expect.any(String),
+			},
+		])
+	})
 
-                if (updatedSlide?.objects) {
-                    const objectId = updatedSlide?.objects[0]?.id
-                    expect(updatedSlide?.objects).toStrictEqual([{
-                        type: "text",
-                        content: "Hello World!",  
-                        fontFamily: "sans-serif", 
-                        fontSize: 14,
-                        fontColor: "#000000",
-                        x: 0,
-                        y: 0,
-                        height: 100,
-                        width: 100,
-                        id: objectId
-                    }])
-                }
-            }   
-        }   
-    });
-    test('ImageObject was successfully added', () => {
-        const presentation = createPresentation('My Presentation')
-        if (presentation.slides) {
-            const slideCopy = presentation.slides[0]
-            if (slideCopy) {
+	test('removes an object', () => {
+		const slide = addTextObject(emptySlide(), text)
+		const result = checkImmutable(slide, s => removeObject(s, s.objects[0].id))
+		expect(result.objects).toStrictEqual([])
+	})
 
-                const updatedSlide = addImageObject(slideCopy, "./images/photo.png", {height: 100, width: 100}, {x: 0, y: 0})
-                expect(updatedSlide).not.toStrictEqual(slideCopy)
+	test('moves an object to zero coordinates', () => {
+		const slide = addImageObject(
+			emptySlide(),
+			'photo.png',
+			{},
+			{ x: 100, y: 50 },
+		)
+		const result = checkImmutable(slide, s =>
+			moveObject(s, s.objects[0].id, { x: 0, y: 0 }),
+		)
+		expect(result.objects).toStrictEqual([{ ...slide.objects[0], x: 0, y: 0 }])
+	})
 
-                if (updatedSlide?.objects) {
-                const objectId = updatedSlide?.objects[0]?.id
-                    expect(updatedSlide?.objects).toStrictEqual([{
-                        type: "image",
-                        imageUrl: "./images/photo.png",
-                        x: 0,
-                        y: 0,
-                        height: 100,
-                        width: 100,
-                        id: objectId
-                    }]);
-                }
-            }
-        }   
-    });
-    test('Object was successfully removed (deleted)', () => {
-        const presentation = createPresentation('My Presentation')
-        const slideCopy = presentation.slides[0]
-        if (slideCopy) {
-            const slideWithNewText = addTextObject(slideCopy, {content: "Hello World!", x: 0, y: 0, width: 100, height: 100, fontFamily: "sans-serif", fontSize: 14, fontColor: "#000000"})
-            if (slideWithNewText?.objects) {
-                const objectId = slideWithNewText?.objects[0]?.id
-                if (objectId) {
+	test('resizes an object', () => {
+		const slide = addTextObject(emptySlide(), text)
+		const size = { width: 50, height: 60 }
+		const result = checkImmutable(slide, s =>
+			resizeObject(s, s.objects[0].id, size),
+		)
+		expect(result.objects).toStrictEqual([{ ...slide.objects[0], ...size }])
+	})
 
-                    const updatedSlide = removeObject(slideWithNewText, objectId)
-                    expect(slideWithNewText.objects).not.toStrictEqual(updatedSlide.objects)                    
-                    
-                    expect(updatedSlide?.objects).toStrictEqual([])
-                }
-            }
-        }
-    });
-    test('Object was successfully moved to newX, newY', () => {
-        const presentation = createPresentation('My Presentation')
-        const slideCopy = presentation.slides[0];
-        if (slideCopy) {
-            const slideWithNewImage = addImageObject(slideCopy, "./images/photo.png", {height: 100, width: 100}, {x: 0, y: 0})
-            if (slideWithNewImage?.objects) {
-                const objectId = slideWithNewImage?.objects[0]?.id
-                if (objectId) {
-
-                    const updatedSlide = moveObject(slideWithNewImage, objectId, {x: 10, y: 10})
-                    expect(updatedSlide).not.toStrictEqual(slideCopy)
-
-                    if (updatedSlide?.objects) {
-                        expect(updatedSlide?.objects[0]).toStrictEqual({
-                            type: "image",
-                            imageUrl: "./images/photo.png",
-                            x: 10,
-                            y: 10,
-                            height: 100,
-                            width: 100,
-                            id: objectId
-                        });
-                    }
-                }
-            }
-        }        
-    });
-    test('Object was successfully resized', () => {
-        const presentation = createPresentation('My Presentation')
-        if (presentation.slides) {
-            const slideCopy = presentation.slides[0]
-            if (slideCopy) {
-                const slideWithNewText = addTextObject(slideCopy, {content: "Hello World!", x: 0, y: 0, width: 100, height: 100, fontFamily: "sans-serif", fontSize: 14, fontColor: "#000000"})
-                if (slideWithNewText?.objects) {
-                    const objectId = slideWithNewText?.objects[0]?.id
-                    if (objectId) {
-
-                        const updatedSlide = resizeObject(slideWithNewText, objectId, {height: 50, width: 50})
-                        expect(updatedSlide).not.toStrictEqual(slideCopy)
-
-                        if (updatedSlide?.objects) {
-                            expect(updatedSlide?.objects).toStrictEqual([{
-                                type: "text",
-                                content: "Hello World!",  
-                                fontFamily: "sans-serif", 
-                                fontSize: 14, 
-                                fontColor: "#000000",
-                                x: 0,
-                                y: 0,
-                                height: 50,
-                                width: 50,
-                                id: objectId
-                            }]);
-                        }
-                    }
-                }
-            }
-        }         
-    });
-    test('Styles of TextObject were successfully updated', () => {
-        const presentation = createPresentation('My Presentation')
-        if (presentation.slides) {
-            const slideCopy = presentation.slides[0]
-            if (slideCopy) {
-                const slideWithNewText = addTextObject(slideCopy, {content: "Hello World!", x: 0, y: 0, width: 100, height: 100, fontFamily: "sans-serif", fontSize: 14, fontColor: "#000000"})
-                if (slideWithNewText?.objects) {
-                    const objectId = slideWithNewText?.objects[0]?.id
-                    if (objectId) {
-
-                        const updatedSlide = updateTextObjectStyle(slideWithNewText, objectId, {fontFamily: "Roboto", fontSize: 11, fontColor: "#FF00FF"})
-                        expect(updatedSlide).not.toStrictEqual(slideCopy)
-
-                        if (updatedSlide?.objects) {
-                            expect(updatedSlide?.objects).toStrictEqual([{
-                                type: "text",
-                                content: "Hello World!",  
-                                fontFamily: "Roboto", 
-                                fontSize: 11, 
-                                fontColor: "#FF00FF",
-                                x: 0,
-                                y: 0,
-                                height: 100,
-                                width: 100,
-                                id: objectId
-                            }]);
-                        }
-                    }
-                }
-            }
-        }         
-    });
-});
+	test('updates text style', () => {
+		const slide = addTextObject(emptySlide(), text)
+		const styles = { fontFamily: 'Roboto', fontSize: 11, fontColor: '#FF00FF' }
+		const result = checkImmutable(slide, s =>
+			updateTextObjectStyle(s, s.objects[0].id, styles),
+		)
+		expect(result.objects).toStrictEqual([{ ...slide.objects[0], ...styles }])
+	})
+})

@@ -1,7 +1,7 @@
 // src/components/PreviewOverlay/PreviewOverlay.tsx
 import type { Presentation } from '../../types.js';
-import Button from '../Button/Button.tsx';
-import SlideObject from '../SlideObject/SlideObject.tsx';
+import Button from '../Button/Button.js';
+import SlideObject from '../SlideObject/SlideObject.js';
 import { useState, useEffect } from 'react';
 import styles from './PreviewOverlay.module.css';
 
@@ -37,15 +37,15 @@ function PreviewOverlay({ presentation, onClose }: PreviewOverlayProps) {
       if (e.key === 'Escape') {
         onClose();
       } else if (e.key === 'ArrowRight' || e.key === ' ') {
-        onNext();
+        setSlideIndex(index => Math.min(index + 1, Math.max(0, presentation.slides.length - 1)));
       } else if (e.key === 'ArrowLeft') {
-        onPrev();
+        setSlideIndex(index => Math.max(0, index - 1));
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [slideIndex, presentation.slides.length]);
+  }, [onClose, presentation.slides.length]);
 
   const onNext = () => {
     if (slideIndex < presentation.slides.length - 1) {
@@ -107,10 +107,7 @@ function PreviewOverlay({ presentation, onClose }: PreviewOverlayProps) {
               key={object.id ?? index}
               object={object}
               scale={scale}
-              isSelected={false}
-              onSelect={() => {}}
-              onDragEnd={() => {}}
-              onResizeEnd={() => {}}
+              readOnly
             />
           ))}
         </div>

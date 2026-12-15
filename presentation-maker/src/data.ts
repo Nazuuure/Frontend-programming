@@ -13,7 +13,6 @@ function createTestPresentation(): Presentation {
   // Первый слайд -- заголовок
   let slide1 = presentation.slides[0];
   if (slide1) {
-    slide1 = 
     slide1 = setSlideBackgroundColor(slide1, '#f0f0f0');
     slide1 = addTextObject(slide1, {content: 'Добро пожаловать!', x: 50, y: 50, width: 400, height: 60, fontFamily: 'Arial', fontSize: 32, fontColor: '#333333'});
     slide1 = addTextObject(slide1, {content: 'Лабораторная работа #2', x: 50, y: 120, width: 400, height: 40, fontFamily: 'Arial', fontSize: 20, fontColor: '#666666'});
@@ -40,7 +39,7 @@ function createTestPresentation(): Presentation {
     slide3 = addTextObject(slide3, {content: 'Готово!', x: 50, y: 120, width: 200, height: 60, fontFamily: 'Arial', fontSize: 36, fontColor: '#4caf50'});
   }
 
-  return presentation;
+  return { ...presentation, slides: [slide1, slide2, slide3] };
 }
 
 export {

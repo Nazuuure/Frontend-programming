@@ -1,7 +1,7 @@
 // src/components/Workspace/Workspace.tsx
 import { useState, useEffect } from 'react';
 import type { Slide } from '../../types.js';
-import SlideObject from '../SlideObject/SlideObject.tsx';
+import SlideObject from '../SlideObject/SlideObject.js';
 import { dispatch } from '../../editor.js';
 import { 
   dispatchMoveObject, 
@@ -16,10 +16,6 @@ type WorkspaceProps = {
 
 function Workspace({ slide }: WorkspaceProps) {
   const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
-
-  useEffect(() => {
-    setSelectedObjectId(null);
-  }, [slide.id]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

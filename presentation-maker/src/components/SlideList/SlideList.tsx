@@ -5,10 +5,11 @@ import SlidePreview from '../SlidePreview/SlidePreview.js';
 type SlideListProps = {
     presentation: Presentation;
     selectedSlideId: string | undefined;
+    onDeleteSlide: (id: string) => void;
     onSelectSlide: (id: string) => void;
 }
 
-function SlideList({presentation, selectedSlideId, onSelectSlide}: SlideListProps) {
+function SlideList({presentation, selectedSlideId, onSelectSlide, onDeleteSlide}: SlideListProps) {
   return (
     <div className={styles.slideList}>
       {
@@ -18,6 +19,7 @@ function SlideList({presentation, selectedSlideId, onSelectSlide}: SlideListProp
             slide={slide}
             slideCount={index + 1}
             isSelected={slide.id === selectedSlideId}
+            onDelete={() => onDeleteSlide(slide.id)}
             onSelect={() => onSelectSlide(slide.id)}
           />
         ))

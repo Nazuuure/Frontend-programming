@@ -1,30 +1,33 @@
 import { describe, test, expect } from 'vitest';
 import { createPresentation, updatePresentationName, savePresentation, loadPresentation } from '../functions/presentation.js';
+import { checkImmutable } from './checkImmutable.js';
 
 describe('Presentation', () => {
-    test('Presentation was successfully created with name "My Presentation"', () => {
-        const presentation = createPresentation('My Presentation')
-        expect(presentation.name).toBe('My Presentation')
-        if (presentation.slides) {
-            expect(presentation.slides.length).toBe(1)
-        }
+    test('creates an independent presentation with one empty slide', () => {
+        const first = createPresentation('My Presentation');
+        expect(first.name).toBe('My Presentation');
+        expect(first.slides).toHaveLength(1);
+        expect(first.slides[0].objects).toEqual([]);
+        const second = createPresentation('My Presentation');
+        expect(second.slides).not.toBe(first.slides);
+        expect(second.slides[0].objects).not.toBe(first.slides[0].objects);
     });
-    test('Name of presentation was successfully updated', () => {
-        const presentation = createPresentation('My Presentation')
-        const updatedPresentation = updatePresentationName(presentation, 'Updated Presentation')
-        expect(updatedPresentation).not.toStrictEqual(presentation)
-        expect(updatedPresentation.name).toBe('Updated Presentation')
+
+    test('updates the name', () => {
+        const original = createPresentation('Original');
+        const result = checkImmutable(original, p => updatePresentationName(p, 'Updated'));
+        expect(result).toStrictEqual({ ...original, name: 'Updated' });
     });
-    test('Presentation save was complete successfully', () => {
-        const presentation = createPresentation('My Presentation')
-        const savedPresentation = savePresentation(presentation)
-        expect(savedPresentation).toBe(JSON.stringify(presentation))
+
+    test('serializes the presentation', () => {
+        const original = createPresentation('Original');
+        expect(checkImmutable(original, savePresentation)).toBe(JSON.stringify(original));
     });
-    test('Presentation load was complete successfully', () => {
-        const presentation = createPresentation('My Presentation')
-        const stringifiedPresentation = JSON.stringify(presentation)
-        const loadedPresentation = loadPresentation(stringifiedPresentation)
-        expect(loadedPresentation).toStrictEqual(presentation)
-        expect(loadedPresentation).toStrictEqual(JSON.parse(stringifiedPresentation))
+
+    test('restores an independent presentation from JSON', () => {
+        const original = createPresentation('Original');
+        const result = loadPresentation(JSON.stringify(original));
+        expect(result).toStrictEqual(original);
+        expect(result.slides).not.toBe(original.slides);
     });
 });

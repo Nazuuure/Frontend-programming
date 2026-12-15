@@ -1,158 +1,87 @@
-import { describe, test, expect } from 'vitest';
-import { createPresentation } from '../functions/presentation.js';
-import { addSlide, removeSlides, moveSlide, duplicateSlide, setSlideBackgroundColor, setSlideBackgroundImage, setSlideBackgroundGradient, clearSlideBackground } from '../functions/slide.js';
+import { describe, expect, test } from 'vitest'
+import { createPresentation } from '../functions/presentation.js'
+import {
+	addSlide,
+	clearSlideBackground,
+	duplicateSlide,
+	moveSlide,
+	removeSlides,
+	setSlideBackgroundColor,
+	setSlideBackgroundGradient,
+	setSlideBackgroundImage,
+} from '../functions/slide.js'
+import { checkImmutable } from './checkImmutable.test.js'
 
 describe('Slide', () => {
-    test('Slide was successfully added', () => {
-        const presentation = createPresentation('My Presentation');
-        if (presentation) {
+	test('adds an empty slide', () => {
+		const original = createPresentation('Original')
+		const result = checkImmutable(original, addSlide)
+		expect(result.slides).toHaveLength(2)
+		expect(result.slides[0]).toStrictEqual(original.slides[0])
+		expect(result.slides[1].objects).toEqual([])
+		expect(result.slides[1].id).not.toBe(original.slides[0].id)
+	})
 
-            const presentationCopy = addSlide(presentation);
-            expect(presentationCopy).not.toStrictEqual(presentation);
+	test('removes one slide', () => {
+		const original = addSlide(addSlide(createPresentation('Original')))
+		const result = checkImmutable(original, p =>
+			removeSlides(p, [p.slides[2].id]),
+		)
+		expect(result.slides).toStrictEqual(original.slides.slice(0, 2))
+	})
 
-            const slideIndex = presentationCopy.slides?.length - 1;
-            if (presentationCopy.slides && slideIndex != undefined && slideIndex > -1) {
-                const slideId = presentationCopy.slides[slideIndex]?.id;
-                expect(presentationCopy.slides[slideIndex]).toStrictEqual({
-                    id: slideId,
-                    objects: []
-                });
-            }
-        }
-    });
-    test('Slide was successfully removed/deleted', () => {
-        const presentation = createPresentation('My Presentation');
-        if (presentation) {
-            let presentationCopy = addSlide(presentation);
-            presentationCopy = addSlide(presentationCopy);
-            const slideIndex = presentationCopy.slides?.length - 1;
-            if (presentationCopy.slides && slideIndex != undefined && slideIndex > -1) {
-                const slideId = presentationCopy.slides[slideIndex]?.id;
-                if (slideId) {
+	test('moves a slide to the middle', () => {
+		const original = addSlide(addSlide(createPresentation('Original')))
+		const [first, second, third] = original.slides
+		const result = checkImmutable(original, p => moveSlide(p, third.id, 1))
+		expect(result.slides).toStrictEqual([first, third, second])
+	})
 
-                    const updatedPresentation = removeSlides(presentationCopy, [slideId]);
-                    expect(updatedPresentation).not.toStrictEqual(presentationCopy)
+	test('duplicates a slide with a new id', () => {
+		const original = createPresentation('Original')
+		const result = checkImmutable(original, p =>
+			duplicateSlide(p, p.slides[0].id),
+		)
+		expect(result.slides).toHaveLength(2)
+		const [first, copy] = result.slides
+		expect(copy.id).not.toBe(first.id)
+		expect(copy).toStrictEqual({ ...first, id: copy.id })
+	})
 
-                    expect(updatedPresentation.slides?.findIndex(slide => slide.id == slideId)).toBe(-1);
-                    expect(updatedPresentation.slides?.length).toBe(2);
-                }
-            }
-        }   
-    });
-    test('Slide was successfully moved', () => {
-        const presentation = createPresentation('My Presentation');
-        if (presentation) {
-            let presentationCopy = addSlide(presentation);
-            presentationCopy = addSlide(presentationCopy);
-            presentationCopy = addSlide(presentationCopy);
-            presentationCopy = addSlide(presentationCopy);
-            const indexBeforeMove = presentationCopy.slides?.length - 1;
-            if (presentationCopy.slides && indexBeforeMove != undefined && indexBeforeMove > -1) {
-                const slideId = presentationCopy.slides[indexBeforeMove]?.id;
-                if (slideId) {
-                    const newIndex = 1;
+	test('sets the background color', () => {
+		const slide = createPresentation('Original').slides[0]
+		const result = checkImmutable(slide, s =>
+			setSlideBackgroundColor(s, '#FF00FF'),
+		)
+		expect(result.background).toStrictEqual({ type: 'color', color: '#FF00FF' })
+	})
 
-                    const updatedPresentation = moveSlide(presentationCopy, slideId, newIndex);
-                    expect(updatedPresentation).not.toStrictEqual(presentationCopy)
+	test('sets the background image', () => {
+		const slide = createPresentation('Original').slides[0]
+		const result = checkImmutable(slide, s =>
+			setSlideBackgroundImage(s, 'image.png'),
+		)
+		expect(result.background).toStrictEqual({ type: 'image', url: 'image.png' })
+	})
 
-                    if (updatedPresentation.slides && newIndex != undefined && newIndex > -1) {
-                        expect(updatedPresentation.slides?.findIndex(slide => slide.id == slideId)).toBe(newIndex);
-                    }   
-                }
-            }
-        }   
-    });
-    test('Slide was successfully duplicated', () => {
-        const presentation = createPresentation('My Presentation');
-        if (presentation) {
-            const presentationCopy = addSlide(presentation);
-            const slideIndex = presentationCopy.slides?.length - 1;
-            if (presentationCopy.slides && slideIndex != undefined && slideIndex > -1) {
-                const slideId = presentationCopy.slides[slideIndex]?.id;
-                if (slideId) {
+	test('sets the background gradient', () => {
+		const slide = createPresentation('Original').slides[0]
+		const result = checkImmutable(slide, s =>
+			setSlideBackgroundGradient(s, ['blue', 'white'], 45),
+		)
+		expect(result.background).toStrictEqual({
+			type: 'gradient',
+			colors: ['blue', 'white'],
+			angle: 45,
+		})
+	})
 
-                    const updatedPresentation = duplicateSlide(presentationCopy, slideId)
-                    expect(updatedPresentation).not.toStrictEqual(presentationCopy)
-                    
-                    const dublicateIndex = updatedPresentation.slides?.length - 1;
-                    if (updatedPresentation.slides && dublicateIndex != undefined && dublicateIndex > -1) {
-                        expect(updatedPresentation.slides[slideIndex]?.id).not.toBe(updatedPresentation.slides[dublicateIndex]?.id);
-                    }
-                }
-            }
-        }   
-    });
-    test('Slide background color was successfully set', () => {
-        const presentation = createPresentation('My Presentation');
-        if (presentation) {
-            const presentationCopy = addSlide(presentation);
-            const slideIndex = presentationCopy.slides?.length - 1;
-            if (presentationCopy.slides && slideIndex != undefined && slideIndex > -1) {
-                const slideId = presentationCopy.slides[slideIndex]?.id;
-                const slide = presentationCopy.slides[slideIndex];
-                if (slideId && slide) {
-    
-                    const updatedSlide = setSlideBackgroundColor(slide, "#FF00FF");
-                    expect(updatedSlide).not.toStrictEqual(slide)
-
-                    expect(updatedSlide.background).toStrictEqual({type: "color", color: "#FF00FF"});
-                }
-            }
-        }   
-    });
-    test('Slide background image was successfully set', () => {
-        const presentation = createPresentation('My Presentation');
-        if (presentation) {
-            const presentationCopy = addSlide(presentation);
-            const slideIndex = presentationCopy.slides?.length - 1;
-            if (presentationCopy.slides && slideIndex != undefined && slideIndex > -1) {
-                const slideId = presentationCopy.slides[slideIndex]?.id;
-                const slide = presentationCopy.slides[slideIndex];
-                if (slideId && slide) {
-    
-                    const updatedSlide = setSlideBackgroundImage(slide, "./images/image.png")
-                    expect(updatedSlide).not.toStrictEqual(slide)
-
-                    expect(updatedSlide.background).toStrictEqual({type: "image", url: "./images/image.png"})
-                }
-            }
-        }   
-    });
-    test('Slide background gradient was successfully set', () => {
-        const presentation = createPresentation('My Presentation');
-        if (presentation) {
-            const presentationCopy = addSlide(presentation);
-            const slideIndex = presentationCopy.slides?.length - 1;
-            if (presentationCopy.slides && slideIndex != undefined && slideIndex > -1) {
-                const slideId = presentationCopy.slides[slideIndex]?.id;
-                const slide = presentationCopy.slides[slideIndex];
-                if (slideId && slide) {
-    
-                    const updatedSlide = setSlideBackgroundGradient(slide, ["blue", "white"], 45);
-                    expect(updatedSlide).not.toStrictEqual(slide)
-
-                    expect(updatedSlide.background).toStrictEqual({type: "gradient", colors: ["blue", "white"], angle: 45});
-                }
-            }
-        }   
-    });
-    test('Slide background was successfully cleared', () => {
-        const presentation = createPresentation('My Presentation')
-        if (presentation) {
-            const presentationCopy = addSlide(presentation);
-            const slideIndex = presentationCopy.slides?.length - 1;
-            if (presentationCopy.slides && slideIndex != undefined && slideIndex > -1) {
-                const slideId = presentationCopy.slides[slideIndex]?.id;
-                const slide = presentationCopy.slides[slideIndex]
-                if (slideId && slide) {
-                    
-                    const updatedSlide = setSlideBackgroundGradient(slide, ["blue", "white"], 45)
-                    const clearedSlide = clearSlideBackground(updatedSlide)
-                    expect(clearedSlide).not.toStrictEqual(updatedSlide)
-
-                    expect(clearedSlide.background).toStrictEqual(undefined)
-                }
-            }
-        }   
-    });
-})    
+	test('clears the background', () => {
+		const slide = setSlideBackgroundColor(
+			createPresentation('Original').slides[0],
+			'#FF00FF',
+		)
+		const result = checkImmutable(slide, clearSlideBackground)
+		expect(result.background).toBeUndefined()
+	})
+})

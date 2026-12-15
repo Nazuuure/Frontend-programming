@@ -1,6 +1,7 @@
 import styles from './SlideProperties.module.css'
-import Button from '../Button/Button';
-import type { Slide } from '../../types'
+import TextInput from '../TextInput/TextInput.js';
+import Button from '../Button/Button.js';
+import type { Slide } from '../../types.js'
 import { useRef } from 'react'
 
 interface SlidePropertiesProps {
@@ -40,10 +41,6 @@ function SlideProperties({ slide, onColorChange, onImageChange }: SlidePropertie
     reader.readAsDataURL(file);
   };
 
-  const handleColorChange = (inputElement: React.ChangeEvent<HTMLInputElement>) => {
-    onColorChange(inputElement.target.value);
-  };
-
   const currentBackgroundColor = slide.background?.type === 'color' ? slide.background.color : '#ffffff';
 
   return (
@@ -55,11 +52,11 @@ function SlideProperties({ slide, onColorChange, onImageChange }: SlidePropertie
           className={styles.color_indicator} 
           style={{ backgroundColor: currentBackgroundColor }}
         />
-        <input
+        <TextInput
           ref={colorInputRef}
           type="color"
           value={currentBackgroundColor}
-          onChange={handleColorChange}
+          onChange={onColorChange}
           className={styles.hidden_input}
         />
       </div>

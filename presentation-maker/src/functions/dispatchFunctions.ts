@@ -33,7 +33,7 @@ function updateSlideInPresentation(
     };
 }
 
-export function dispatchAddTextObject(
+function dispatchAddTextObject(
     presentation: Presentation, 
     params: { slideId: string; options?: TextObjectOptions }
 ): Presentation {
@@ -42,7 +42,7 @@ export function dispatchAddTextObject(
     );
 }
 
-export function dispatchAddImageObject(
+function dispatchAddImageObject(
     presentation: Presentation, 
     params: { slideId: string; imageUrl: string; size?: SizeObjectOptions; coordinates?: CoordinatesObjectOptions }
 ): Presentation {
@@ -51,7 +51,7 @@ export function dispatchAddImageObject(
     );
 }
 
-export function dispatchRemoveObject(
+function dispatchRemoveObject(
     presentation: Presentation, 
     params: { slideId: string; objectId: string }
 ): Presentation {
@@ -60,7 +60,7 @@ export function dispatchRemoveObject(
     );
 }
 
-export function dispatchMoveObject(
+function dispatchMoveObject(
     presentation: Presentation, 
     params: { slideId: string; objectId: string; newCoordinates?: CoordinatesObjectOptions }
 ): Presentation {
@@ -69,7 +69,7 @@ export function dispatchMoveObject(
     );
 }
 
-export function dispatchResizeObject(
+function dispatchResizeObject(
     presentation: Presentation, 
     params: { slideId: string; objectId: string; newSizes?: SizeObjectOptions }
 ): Presentation {
@@ -78,7 +78,7 @@ export function dispatchResizeObject(
     );
 }
 
-export function dispatchUpdateTextObjectStyle(
+function dispatchUpdateTextObjectStyle(
     presentation: Presentation, 
     params: { slideId: string; objectId: string; newStyles?: TextStylesOptions }
 ): Presentation {
@@ -87,7 +87,7 @@ export function dispatchUpdateTextObjectStyle(
     );
 }
 
-export function dispatchSetSlideBackgroundColor(
+function dispatchSetSlideBackgroundColor(
     presentation: Presentation, 
     params: { slideId: string; color: string }
 ): Presentation {
@@ -96,7 +96,7 @@ export function dispatchSetSlideBackgroundColor(
     );
 }
 
-export function dispatchSetSlideBackgroundImage(
+function dispatchSetSlideBackgroundImage(
     presentation: Presentation, 
     params: { slideId: string; imageUrl: string }
 ): Presentation {
@@ -105,7 +105,7 @@ export function dispatchSetSlideBackgroundImage(
     );
 }
 
-export function dispatchSetSlideBackgroundGradient(
+function dispatchSetSlideBackgroundGradient(
     presentation: Presentation, 
     params: { slideId: string; colors: string[]; angle?: number }
 ): Presentation {
@@ -114,7 +114,7 @@ export function dispatchSetSlideBackgroundGradient(
     );
 }
 
-export function dispatchClearSlideBackground(
+function dispatchClearSlideBackground(
     presentation: Presentation, 
     params: { slideId: string }
 ): Presentation {
@@ -123,4 +123,15 @@ export function dispatchClearSlideBackground(
     );
 }
 
-export * from "./dispatchFunctions.js"
+export {
+    dispatchAddTextObject,
+    dispatchAddImageObject,
+    dispatchRemoveObject,
+    dispatchMoveObject,
+    dispatchResizeObject,
+    dispatchUpdateTextObjectStyle,
+    dispatchSetSlideBackgroundColor,
+    dispatchSetSlideBackgroundImage,
+    dispatchSetSlideBackgroundGradient,
+    dispatchClearSlideBackground
+};

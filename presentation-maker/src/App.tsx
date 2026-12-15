@@ -1,39 +1,42 @@
-import type { Presentation, Slide } from './types.js';
+import type { Presentation } from './types.js';
 import { useState, useEffect } from 'react';
 import Toolbar from './components/Toolbar/Toolbar.js';
 import SlideList from './components/SlideList/SlideList.js';
 import Workspace from './components/Workspace/Workspace.js';
 import PreviewOverlay from './components/PreviewOverlay/PreviewOverlay.js';
 import styles from './App.module.css';
-import { setPreviewMode, getPreviewMode } from './editor.js';
+import { dispatch, setPreviewMode, getPreviewMode } from './editor.js';
+import { removeSlides } from './functions/slide.js';
 
 interface AppProps {
   presentation: Presentation;
 }
 
 function App({ presentation }: AppProps) {
-  const [selectedSlideId, setSelectedSlideId] = useState<string>(presentation.slides[0]?.id ?? undefined);
+  const [selectedSlideId, setSelectedSlideId] = useState<string | undefined>(presentation.slides[0]?.id);
 
-  const directionSlide = (direction: 'next' | 'prev') => {
-    if (!selectedSlideId || presentation.slides.length <= 1) return;
-
-    const currentIndex = presentation.slides.findIndex(s => s.id === selectedSlideId);
-    if (currentIndex === -1) return;
-
-    let nextIndex = currentIndex;
-    if (direction === 'next' && currentIndex < presentation.slides.length - 1) {
-      nextIndex = currentIndex + 1;
-    } else if (direction === 'prev' && currentIndex > 0) {
-      nextIndex = currentIndex - 1;
-    }
-
-    if (nextIndex !== currentIndex) {
-      setSelectedSlideId(presentation.slides[nextIndex].id);
-    }
-  };
-
+  const previewMode = getPreviewMode();
   useEffect(() => {
-    if (getPreviewMode()) return;
+    if (previewMode) return;
+
+    const directionSlide = (direction: 'next' | 'prev') => {
+      if (!selectedSlideId || presentation.slides.length <= 1) return;
+
+      const currentIndex = presentation.slides.findIndex(s => s.id === selectedSlideId);
+      if (currentIndex === -1) return;
+
+      let nextIndex = currentIndex;
+      if (direction === 'next' && currentIndex < presentation.slides.length - 1) {
+        nextIndex = currentIndex + 1;
+      } else if (direction === 'prev' && currentIndex > 0) {
+        nextIndex = currentIndex - 1;
+      }
+
+      if (nextIndex !== currentIndex) {
+        setSelectedSlideId(presentation.slides[nextIndex].id);
+      }
+    };
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA') {
         return;
@@ -53,9 +56,9 @@ function App({ presentation }: AppProps) {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [selectedSlideId, presentation.slides]);
+  }, [selectedSlideId, presentation.slides, previewMode]);
 
-  if (getPreviewMode()) {
+  if (previewMode) {
     return (
       <PreviewOverlay
         presentation={presentation}
@@ -65,9 +68,14 @@ function App({ presentation }: AppProps) {
   }
   const selectedSlide = presentation.slides.find((slide) => slide.id === selectedSlideId) ?? presentation.slides[0] ?? null;
 
-  function handleSetSlideId(slideId: string | undefined) {
-    if (slideId) {
-      setSelectedSlideId(slideId);
+  function handleDeleteSlide(slideId: string) {
+    const slides = presentation.slides;
+    const index = slides.findIndex(slide => slide.id === slideId);
+    if (index < 0) return;
+
+    dispatch(removeSlides, [slideId]);
+    if (slideId === selectedSlideId) {
+      setSelectedSlideId(slides[index + 1]?.id ?? slides[index - 1]?.id);
     }
   }
 
@@ -76,15 +84,17 @@ function App({ presentation }: AppProps) {
       <Toolbar
         presentation={presentation}
         currentSlideId={selectedSlideId}
-        onSelectSlide={handleSetSlideId}
+        onSelectSlide={setSelectedSlideId}
+        onDeleteSlide={handleDeleteSlide}
       />
       <div className={styles.mainArea}>
         <SlideList 
           presentation={presentation} 
           selectedSlideId={selectedSlideId ?? undefined}
           onSelectSlide={setSelectedSlideId}
+          onDeleteSlide={handleDeleteSlide}
         />
-        {selectedSlide ? (<Workspace slide={selectedSlide} />) : (<div>Нет слайдов</div>)}
+        {selectedSlide ? (<Workspace key={selectedSlide.id} slide={selectedSlide} />) : (<div>Нет слайдов</div>)}
       </div>
     </div>
   );

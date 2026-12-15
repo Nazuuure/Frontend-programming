@@ -1,6 +1,6 @@
-import type { Presentation } from "../types/presentation";
-import type { Slide } from "../types/slide";
-import { generateSlideId } from "./slide";
+import type { Presentation } from "../types/presentation.js";
+import type { Slide } from "../types/slide.js";
+import { generateSlideId } from "./slide.js";
 
 function generatePresentationId(): string {
   const timestamp = Date.now().toString(36);
@@ -27,7 +27,6 @@ function createPresentation(name: string): Presentation {
 }
 
 function updatePresentationName(presentation: Presentation, name: string): Presentation {
-    console.log(`Presentation name (${presentation.name}) was updated to: `, name)
     return {
         ...presentation,
         name: name,

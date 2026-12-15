@@ -1,8 +1,8 @@
-import type { Slide } from "../types/slide";
-import type { SizeObjectOptions, TextObjectOptions, CoordinatesObjectOptions, TextStylesOptions } from "../types/objects";
+import type { Slide } from "../types/slide.js";
+import type { SizeObjectOptions, TextObjectOptions, CoordinatesObjectOptions, TextStylesOptions } from "../types/objects.js";
 
 function generateObjectId(parentId: string): string {
-  const randomPart = Math.random().toString(36).substring(0, 4)
+  const randomPart = Math.random().toString(36).slice(2, 12)
   return `${parentId}-${randomPart}`
 }
 
@@ -14,14 +14,14 @@ function addTextObject(slide: Slide, options: TextObjectOptions = {}): Slide {
             ...(slide.objects || []),
             {
                 type: "text",
-                content: options.content || "add_text",
-                fontFamily: options.fontFamily || "Calibri, sans-serif",
-                fontSize: options.fontSize || 18,
-                fontColor: options.fontColor || "#000000",
-                x: options.x || 0,
-                y: options.y || 0,
-                height: options.height || 10,
-                width: options.width || 10,
+                content: options.content ?? "add_text",
+                fontFamily: options.fontFamily ?? "Calibri, sans-serif",
+                fontSize: options.fontSize ?? 18,
+                fontColor: options.fontColor ?? "#000000",
+                x: options.x ?? 0,
+                y: options.y ?? 0,
+                height: options.height ?? 10,
+                width: options.width ?? 10,
                 id: generateObjectId(slideId)
             }
         ]
@@ -37,10 +37,10 @@ function addImageObject(slide: Slide, imageUrl: string, size: SizeObjectOptions 
             {
                 type: "image",
                 imageUrl: imageUrl,
-                x: coordinates.x || 0,
-                y: coordinates.y || 0,
-                height: size.height || 10,
-                width: size.width || 10,
+                x: coordinates.x ?? 0,
+                y: coordinates.y ?? 0,
+                height: size.height ?? 10,
+                width: size.width ?? 10,
                 id: generateObjectId(slideId)
             }
         ]
@@ -80,8 +80,8 @@ function moveObject(slide: Slide, objectId: string, newCoordinates: CoordinatesO
     if (objectsCopy[objectIndex]) {
         objectsCopy[objectIndex] = {
             ...objectsCopy[objectIndex],
-            x: newCoordinates.x || objectsCopy[objectIndex].x,
-            y: newCoordinates.y || objectsCopy[objectIndex].y
+            x: newCoordinates.x ?? objectsCopy[objectIndex].x,
+            y: newCoordinates.y ?? objectsCopy[objectIndex].y
         }
         return { 
             ...slideCopy,
@@ -103,8 +103,8 @@ function resizeObject(slide: Slide, objectId: string, newSizes: SizeObjectOption
     if (updatedObjects[objectIndex]) {
         updatedObjects[objectIndex] = {
             ...updatedObjects[objectIndex],
-            width: newSizes.width || updatedObjects[objectIndex].width,
-            height: newSizes.height || updatedObjects[objectIndex].height
+            width: newSizes.width ?? updatedObjects[objectIndex].width,
+            height: newSizes.height ?? updatedObjects[objectIndex].height
         };
         return {
             ...slideCopy,
@@ -124,9 +124,9 @@ function updateTextObjectStyle(slide: Slide, objectId: string, newStyles: TextSt
         if (object.id === objectId && object.type === "text") {
             return {
                 ...object,
-                fontFamily: newStyles.fontFamily || object.fontFamily,
-                fontSize: newStyles.fontSize || object.fontSize,
-                fontColor: newStyles.fontColor || object.fontColor
+                fontFamily: newStyles.fontFamily ?? object.fontFamily,
+                fontSize: newStyles.fontSize ?? object.fontSize,
+                fontColor: newStyles.fontColor ?? object.fontColor
             };
         }
         return { ...object }
