@@ -1,18 +1,15 @@
-import { useAppDispatch } from '../../store/hooks.js';
-import {
-  addSlide,
-  removeSlides,
-  addTextObject,
-  addImageObject,
-  updatePresentationName,
-  setPreviewMode,
-} from '../../store/slices/presentationSlice.js';
 import type { Presentation } from '../../types.js';
 import IconButton from './IconButton.js';
 import { usePdfExport } from '../../hooks/usePdfExport.js';
 import styles from './Toolbar.module.css';
 
 import { useCallback, useState, useRef } from 'react';
+import { dispatch, setPreviewMode, getState } from '../../editor.js';
+import { updatePresentationName, addSlide } from '../../types.js';
+import { 
+  dispatchAddTextObject,
+  dispatchAddImageObject
+} from '../../functions/dispatchFunctions.js'; 
 import { savePresentationToLocalStorage } from '../../utils/storage.js';
 
 type ToolBarProps = {
@@ -23,13 +20,14 @@ type ToolBarProps = {
     toolsRef: React.Ref<HTMLDivElement>;
     presentation: Presentation;
     currentSlideId: string | undefined;
+    onSelectSlide: (id: string) => void;
+    onDeleteSlide: (id: string) => void;
 }
 
 function ToolBar({
-  toolsRef, presentation, currentSlideId,
+  toolsRef, presentation, currentSlideId, onSelectSlide, onDeleteSlide,
   canUndo, canRedo, onUndo, onRedo,
 }: ToolBarProps) {
-  const dispatch = useAppDispatch();
   const slide = presentation.slides.find((slide) => slide.id === currentSlideId);
   const { exportToPdf, isExporting } = usePdfExport();
 
@@ -43,7 +41,7 @@ function ToolBar({
       alert('Сначала выберите или добавьте слайд!');
       return;
     }
-    dispatch(addTextObject({
+    dispatch(dispatchAddTextObject, {
       slideId: currentSlideId,
       options: {
         content: 'Новый текст',
@@ -55,7 +53,7 @@ function ToolBar({
         fontSize: 16,
         fontColor: '#000000'
       }
-    }));
+    });
   };
 
   const handleTriggerFileInput = () => {
@@ -85,17 +83,17 @@ function ToolBar({
       const img = new Image();
       img.onerror = () => alert('Не удалось открыть изображение. Проверьте файл или выберите другой.');
       img.onload = () => {
-        dispatch(addImageObject({
+        dispatch(dispatchAddImageObject, {
           slideId: currentSlideId,
           imageUrl,
           size: { width: 300, height: 200 },
           coordinates: { x: 200, y: 150 },
-        }));
+        });
       };
       img.src = imageUrl;
     };
     reader.readAsDataURL(file);
-  }, [currentSlideId, dispatch]);
+  }, [currentSlideId]);
 
   const handleOpenRename = () => {
     setName(presentation.name);
@@ -104,9 +102,18 @@ function ToolBar({
 
   const handleSaveName = () => {
     if (name.trim() && name.trim() !== presentation.name) {
-      dispatch(updatePresentationName(name.trim()));
+      dispatch(updatePresentationName, name.trim());
     }
     setIsEditing(false);
+  };
+
+  const handleAddSlide = () => {
+    dispatch(addSlide);
+    const updatedPresentation = getState();
+    if (updatedPresentation && updatedPresentation.slides.length > 0) {
+      const newSlide = updatedPresentation.slides[updatedPresentation.slides.length - 1];
+      onSelectSlide(newSlide.id);
+    }
   };
 
   const handleSavePresentation = () => {
@@ -135,7 +142,7 @@ function ToolBar({
         </span>
       </header>
       <aside className={styles.toolbar} aria-label="Инструменты редактора">
-        <IconButton icon="play" label="Показать презентацию" onClick={() => dispatch(setPreviewMode(true))} disabled={!slide || isExporting} />
+        <IconButton icon="play" label="Показать презентацию" onClick={() => setPreviewMode(true)} disabled={!slide || isExporting} />
         <IconButton icon="pdf" label={isExporting ? 'Создаётся PDF…' : 'Экспорт PDF'}
           onClick={() => exportToPdf(presentation)} disabled={!slide || isExporting} />
         <IconButton icon="save" label="Сохранить презентацию" onClick={handleSavePresentation} />
@@ -143,8 +150,8 @@ function ToolBar({
         <IconButton icon="undo" label="Отменить (Ctrl+Z)" onClick={onUndo} disabled={!canUndo} />
         <IconButton icon="redo" label="Повторить (Ctrl+Y)" onClick={onRedo} disabled={!canRedo} />
         <hr />
-        <IconButton icon="add" label="Добавить слайд" onClick={() => dispatch(addSlide())} />
-        <IconButton icon="remove" label="Удалить слайд" disabled={!slide} onClick={() => slide && dispatch(removeSlides({ slideIds: [slide.id] }))} />
+        <IconButton icon="add" label="Добавить слайд" onClick={handleAddSlide} />
+        <IconButton icon="remove" label="Удалить слайд" disabled={!slide} onClick={() => slide && onDeleteSlide(slide.id)} />
         <hr />
         <IconButton icon="text" label="Добавить текст" disabled={!slide} onClick={handleAddText} />
         <IconButton icon="image" label="Добавить изображение" disabled={!slide} onClick={handleTriggerFileInput} />

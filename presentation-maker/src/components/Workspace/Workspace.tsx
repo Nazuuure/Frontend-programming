@@ -1,21 +1,16 @@
-import { useSelector } from 'react-redux';
-import { getSelectedObjectIds } from '../../store/slices/selectors.js';
-import { useAppDispatch } from '../../store/hooks.js';
-import {
-  selectObject,
-  toggleSelectObject,
-  clearSelection,
-  removeSelectedObjects,
-  moveObjects,
-  resizeObject,
-  updateTextObjectContent,
-} from '../../store/slices/presentationSlice.js';
 import SlideProperties from '../SlideProperties/SlideProperties.js';
 import { getBackgroundStyle } from '../../utils/background.js';
+// src/components/Workspace/Workspace.tsx
 import { useState, useEffect, useRef } from 'react';
 import type { GradientBackground, Slide } from '../../types.js';
 import SlideObject from '../SlideObject/SlideObject.js';
 import TextStylePanel from '../TextStylePanel/TextStylePanel.js';
+import { dispatch } from '../../editor.js';
+import { 
+  dispatchMoveObject, 
+  dispatchResizeObject,
+  dispatchRemoveObject
+} from '../../functions/dispatchFunctions.js';
 import styles from './Workspace.module.css';
 
 type WorkspaceProps = {
@@ -24,7 +19,6 @@ type WorkspaceProps = {
 };
 
 function Workspace({ slide, tools }: WorkspaceProps) {
-  const dispatch = useAppDispatch();
   const [preview, setPreview] = useState<GradientBackground | null>(null);
   const workspace = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -39,13 +33,23 @@ function Workspace({ slide, tools }: WorkspaceProps) {
     return () => observer.disconnect();
   }, []);
 
-  const selectedObjectIds = useSelector(getSelectedObjectIds);
+  const [selectedObjectIds, setSelectedObjectIds] = useState<string[]>([]);
+  // Отмена вставки и повтор удаления могут убрать выделенный объект.
+  const existingIds = selectedObjectIds.filter(id => slide.objects.some(obj => obj.id === id));
+  if (existingIds.length !== selectedObjectIds.length) setSelectedObjectIds(existingIds);
   const selectedObject = selectedObjectIds.length === 1
     ? slide.objects?.find(obj => obj.id === selectedObjectIds[0])
     : undefined;
 
   const handleSelect = (objectId: string, shiftKey: boolean) => {
-    dispatch(shiftKey ? toggleSelectObject(objectId) : selectObject(objectId));
+    if (!shiftKey) {
+      setSelectedObjectIds([objectId]);
+      return;
+    }
+
+    setSelectedObjectIds(ids => ids.includes(objectId)
+      ? ids.filter(id => id !== objectId)
+      : [...ids, objectId]);
   };
 
   useEffect(() => {
@@ -59,7 +63,11 @@ function Workspace({ slide, tools }: WorkspaceProps) {
 
       if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
-        dispatch(removeSelectedObjects());
+        dispatch(presentation => selectedObjectIds.reduce(
+          (current, objectId) => dispatchRemoveObject(current, { slideId: slide.id, objectId }),
+          presentation
+        ));
+        setSelectedObjectIds([]);
       }
     };
 
@@ -68,7 +76,7 @@ function Workspace({ slide, tools }: WorkspaceProps) {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [dispatch, selectedObjectIds]);
+  }, [selectedObjectIds, slide.id]);
 
   const slideRef = useRef<HTMLDivElement>(null);
   const dragController = useRef<AbortController | null>(null);
@@ -123,24 +131,52 @@ function Workspace({ slide, tools }: WorkspaceProps) {
       const delta = getOffset(e);
       if (!delta.x && !delta.y) return;
 
-      dispatch(moveObjects({ slideId: slide.id, objectIds: objects.map(obj => obj.id), delta }));
+      dispatch(presentation => {
+        let current = presentation;
+        for (const obj of objects) {
+          current = dispatchMoveObject(current, {
+            slideId: slide.id,
+            objectId: obj.id,
+            newCoordinates: { x: obj.x + delta.x, y: obj.y + delta.y },
+          });
+        }
+        return current;
+      });
     }, { signal });
   };
 
   const handleResizeEnd = (objectId: string, width: number, height: number) => {
-    dispatch(resizeObject({
+    dispatch(dispatchResizeObject, {
       slideId: slide.id,
       objectId: objectId,
       newSizes: { width, height }
-    }));
+    });
   };
 
   const handleTextChange = (objectId: string, newContent: string) => {
-    dispatch(updateTextObjectContent({ slideId: slide.id, objectId, content: newContent }));
+    dispatch((presentation) => {
+      return {
+        ...presentation,
+        slides: presentation.slides.map(s => {
+          if (s.id === slide.id) {
+            return {
+              ...s,
+              objects: s.objects.map(obj => {
+                if (obj.id === objectId && obj.type === 'text') {
+                  return { ...obj, content: newContent };
+                }
+                return obj;
+              })
+            };
+          }
+          return s;
+        })
+      };
+    });
   };
 
   const handleWorkspaceClick = (event: React.MouseEvent) => {
-    if (event.target === event.currentTarget) dispatch(clearSelection());
+    if (event.target === event.currentTarget) setSelectedObjectIds([]);
   };
 
   return (
