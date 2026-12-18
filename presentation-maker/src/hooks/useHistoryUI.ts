@@ -12,6 +12,7 @@ export function useHistoryUI(selectSlide: (id: string | undefined) => void) {
             action();
             const after = getState();
             if (!before || !after || before === after) return;
+            
 
             const changed = after.slides.find((slide) => !before.slides.includes(slide));
             if (changed) selectSlide(changed.id);

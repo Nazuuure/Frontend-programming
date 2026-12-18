@@ -24,7 +24,6 @@ export function useDrag(slide: Slide, selectedObjectIds: string[], scale: number
             };
             const start = getPoint(startEvent.nativeEvent);
 
-            // Ограничиваем смещение всей группы, сохраняя расстояния между объектами.
             const minX = -Math.min(...objects.map((obj) => obj.x));
             const minY = -Math.min(...objects.map((obj) => obj.y));
             const maxX = SLIDE_WIDTH - Math.max(...objects.map((obj) => obj.x + obj.width));
@@ -79,7 +78,6 @@ export function useDrag(slide: Slide, selectedObjectIds: string[], scale: number
     }, []);
 
     const handleClickCapture = useCallback((event: React.MouseEvent) => {
-        // Клик после перетаскивания не должен снимать выделение группы.
         if (dragged.current) event.stopPropagation();
     }, []);
 

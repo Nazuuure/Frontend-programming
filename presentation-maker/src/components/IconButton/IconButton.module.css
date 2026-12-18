@@ -43,12 +43,12 @@
 }
 
 .button[data-icon='play'] {
-    background: #6051db;
+    background: #404040;
     color: white;
 }
 
 .button[data-icon='play']:hover {
-    background: #4839b7;
+    background: #2e2e2e;
 }
 
 .button[data-icon='remove']:hover {

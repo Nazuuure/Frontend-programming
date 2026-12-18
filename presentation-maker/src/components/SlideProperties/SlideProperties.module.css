@@ -7,9 +7,6 @@
 .panel input[type='color'] {
     width: 100%;
     height: 36px;
-    border: none;
-    background: transparent;
-    cursor: pointer;
 }
 
 .panel label {

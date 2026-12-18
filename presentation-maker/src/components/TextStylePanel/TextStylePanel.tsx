@@ -1,3 +1,4 @@
+import ColorInput from '../ColorInput/ColorInput.js';
 import type { TextObject } from '../../types.js';
 import { useTextStyle } from '../../hooks/useTextStyle.js';
 import Button from '../Button/Button.js';
@@ -59,11 +60,10 @@ function TextStylePanel({ slideId, object }: TextStylePanelProps) {
                     +
                 </Button>
             </div>
-            <input
-                type="color"
+            <ColorInput
                 title="Цвет текста"
                 value={fontColor}
-                onChange={(event) => updateStyle({ fontColor: event.target.value })}
+                onCommit={(fontColor) => updateStyle({ fontColor })}
             />
         </div>
     );

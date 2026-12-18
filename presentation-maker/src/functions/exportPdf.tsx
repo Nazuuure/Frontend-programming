@@ -7,7 +7,6 @@ import type { Presentation } from '../types.js';
 import { SLIDE_WIDTH as width, SLIDE_HEIGHT as height } from '../constants.js';
 
 const scale = 2;
-// html2canvas 1.4 сдвигает foreignObject на scale и применяет x/y при переносе и отрисовке.
 const offset = scale / (scale + 1);
 
 export async function exportPdf(presentation: Presentation, signal: AbortSignal) {

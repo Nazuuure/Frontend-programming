@@ -1,3 +1,4 @@
+import ColorInput from '../ColorInput/ColorInput.js';
 import ImageUpload from '../ImageUpload/ImageUpload.js';
 import IconButton from '../IconButton/IconButton.js';
 import { useSlideProperties } from '../../hooks/useSlideProperties.js';
@@ -46,14 +47,7 @@ function SlideProperties({ slide, toolbarContainer, onPreview }: SlideProperties
                 swatch={color}
                 onClick={() => colorInput.current?.click()}
             />
-            <input
-                hidden
-                ref={colorInput}
-                type="color"
-                title="Цвет фона"
-                value={color}
-                onChange={(event) => changeColor(event.target.value)}
-            />
+            <ColorInput hidden ref={colorInput} title="Цвет фона" value={color} onCommit={changeColor} />
             <ImageUpload icon="background" label="Добавить фоновое изображение" onUpload={handleUpload} />
             <IconButton icon="gradient" label="Градиент" pressed={editing} onClick={toggleGradient} />
             <IconButton icon="clear" label="Убрать фон" onClick={clearBackground} />
@@ -73,12 +67,11 @@ function SlideProperties({ slide, toolbarContainer, onPreview }: SlideProperties
                         onClick={() => changeGradient({ gradientType: 'radial' })}
                     />
                     {colors.map((value, index) => (
-                        <input
+                        <ColorInput
                             key={index}
-                            type="color"
                             title={index === 0 ? 'Начальный цвет' : 'Конечный цвет'}
                             value={value}
-                            onChange={(event) => changeGradientColor(index, event.target.value)}
+                            onCommit={(color) => changeGradientColor(index, color)}
                         />
                     ))}
                     {gradientType === 'linear' && (
