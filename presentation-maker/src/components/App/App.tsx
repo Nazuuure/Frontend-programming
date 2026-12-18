@@ -8,12 +8,12 @@ import styles from './App.module.css';
 import { useAppDispatch } from '../../hooks/useAppDispatch.js';
 import { useHistoryUI } from '../../hooks/useHistoryUI.js';
 import { useSlideNavigation } from '../../hooks/useSlideNavigation.js';
-import type { RootState } from '../../store/index.js';
+import { selectIsPreviewMode, selectPresentation } from '../../store/selectors.js';
 import { setPreviewMode } from '../../store/slices/presentationSlice.js';
 
 function App() {
-    const presentation = useSelector((state: RootState) => state.presentation.presentation);
-    const isPreviewMode = useSelector((state: RootState) => state.presentation.isPreviewMode);
+    const presentation = useSelector(selectPresentation);
+    const isPreviewMode = useSelector(selectIsPreviewMode);
     const dispatch = useAppDispatch();
     const history = useHistoryUI(isPreviewMode);
     const { selectedSlide, handleSelectSlide, handleDeleteSlide } = useSlideNavigation(

@@ -11,7 +11,11 @@ type SlideListProps = {
 
 function SlideList({ presentation, selectedSlideId, onSelectSlide, onDeleteSlide }: SlideListProps) {
     return (
-        <nav className={styles.slideList}>
+        <nav
+            className={styles.slideList}
+            aria-label="Слайды"
+            title="Alt+↑ и Alt+↓ — изменить порядок слайдов"
+        >
             {presentation.slides.map((slide, index) => (
                 <SlidePreview
                     key={slide.id}

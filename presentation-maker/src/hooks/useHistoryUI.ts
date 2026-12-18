@@ -1,13 +1,13 @@
 import { useCallback, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import type { RootState } from '../store/index.js';
+import { selectCanRedo, selectCanUndo } from '../store/selectors.js';
 import { redoPresentation, undoPresentation } from '../store/slices/presentationSlice.js';
 import { useAppDispatch } from './useAppDispatch.js';
 
 export function useHistoryUI(isPreviewMode: boolean) {
     const dispatch = useAppDispatch();
-    const canUndo = useSelector((state: RootState) => state.presentation.canUndo);
-    const canRedo = useSelector((state: RootState) => state.presentation.canRedo);
+    const canUndo = useSelector(selectCanUndo);
+    const canRedo = useSelector(selectCanRedo);
     const onUndo = useCallback(() => dispatch(undoPresentation()), [dispatch]);
     const onRedo = useCallback(() => dispatch(redoPresentation()), [dispatch]);
 

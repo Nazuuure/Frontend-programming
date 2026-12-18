@@ -28,13 +28,12 @@ type PresentationState = {
     presentation: Presentation | null;
     activeSlideId: string | null;
     selectedObjectIds: string[];
-    canUndo: boolean;
-    canRedo: boolean;
     isPreviewMode: boolean;
 };
 
-type RestorePresentation = Pick<PresentationState, 'activeSlideId' | 'canUndo' | 'canRedo'> & {
+type RestorePresentation = {
     presentation: Presentation;
+    activeSlideId: string | null;
 };
 
 const undoPresentation = createAction('presentation/undo');
@@ -44,8 +43,6 @@ const initialState: PresentationState = {
     presentation: null,
     activeSlideId: null,
     selectedObjectIds: [],
-    canUndo: false,
-    canRedo: false,
     isPreviewMode: false,
 };
 
@@ -57,7 +54,7 @@ const presentationSlice = createSlice({
             return { ...initialState, presentation: payload, activeSlideId: payload.slides[0]?.id ?? null };
         },
         restorePresentation(state, { payload }: PayloadAction<RestorePresentation>) {
-            const { presentation, activeSlideId, canUndo, canRedo } = payload;
+            const { presentation, activeSlideId } = payload;
             const activeSlide =
                 presentation.slides.find((slide) => slide.id === activeSlideId) ?? presentation.slides[0];
             const restoredSlideId = activeSlide?.id ?? null;
@@ -71,8 +68,6 @@ const presentationSlice = createSlice({
             }
             state.presentation = presentation;
             state.activeSlideId = restoredSlideId;
-            state.canUndo = canUndo;
-            state.canRedo = canRedo;
         },
         setActiveSlide(state, { payload }: PayloadAction<string>) {
             if (state.activeSlideId === payload) return;
@@ -97,12 +92,6 @@ const presentationSlice = createSlice({
         },
         clearSelection(state) {
             state.selectedObjectIds = [];
-        },
-        setCanUndo(state, { payload }: PayloadAction<boolean>) {
-            state.canUndo = payload;
-        },
-        setCanRedo(state, { payload }: PayloadAction<boolean>) {
-            state.canRedo = payload;
         },
         setPreviewMode(state, { payload }: PayloadAction<boolean>) {
             state.isPreviewMode = payload;
@@ -189,8 +178,6 @@ export const {
     selectObject,
     toggleSelectObject,
     clearSelection,
-    setCanUndo,
-    setCanRedo,
     setPreviewMode,
     updatePresentationName,
     addSlide,

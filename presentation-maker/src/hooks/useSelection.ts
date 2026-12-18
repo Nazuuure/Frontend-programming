@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import type { RootState } from '../store/index.js';
+import { selectSelectedObjectIds } from '../store/selectors.js';
 import {
     clearSelection,
     removeObjects,
@@ -12,7 +12,7 @@ import { useAppDispatch } from './useAppDispatch.js';
 
 export function useSelection(slide: Slide) {
     const dispatch = useAppDispatch();
-    const selectedObjectIds = useSelector((state: RootState) => state.presentation.selectedObjectIds);
+    const selectedObjectIds = useSelector(selectSelectedObjectIds);
     const selectedObject =
         selectedObjectIds.length === 1
             ? slide.objects.find((obj) => obj.id === selectedObjectIds[0])

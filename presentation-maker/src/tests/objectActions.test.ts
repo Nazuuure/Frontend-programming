@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { createPresentation } from '../functions/presentation.js';
 import { addTextObject } from '../functions/objects.js';
 import { store } from '../store/index.js';
+import { selectCanUndo } from '../store/selectors.js';
 import {
     moveObjects,
     removeObjects,
@@ -33,9 +34,9 @@ test('moving a group keeps the other objects and takes one undo step', () => {
     ]);
     expect(objects[1]).toBe(slide.objects[1]);
     store.dispatch(undoPresentation());
-    const { presentation, canUndo } = store.getState().presentation;
+    const { presentation } = store.getState().presentation;
     expect(presentation?.slides[0].objects[0].x).toBe(0);
-    expect(canUndo).toBe(false);
+    expect(selectCanUndo(store.getState())).toBe(false);
 });
 
 test('one undo restores the entire deleted group in order', () => {
@@ -43,13 +44,13 @@ test('one undo restores the entire deleted group in order', () => {
     store.dispatch(removeObjects(params));
     expect(store.getState().presentation.presentation?.slides[0].objects).toEqual([slide.objects[1]]);
     store.dispatch(undoPresentation());
-    const { presentation, canUndo } = store.getState().presentation;
+    const { presentation } = store.getState().presentation;
     expect(presentation?.slides[0].objects.map((obj) => obj.id)).toEqual([
         params.objectIds[0],
         slide.objects[1].id,
         params.objectIds[1],
     ]);
-    expect(canUndo).toBe(false);
+    expect(selectCanUndo(store.getState())).toBe(false);
 });
 
 test('editing text leaves the old content and other objects intact', () => {

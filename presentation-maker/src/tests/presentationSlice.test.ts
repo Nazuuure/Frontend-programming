@@ -16,8 +16,6 @@ import presentationReducer, {
     removeSlides,
     resizeObject,
     setActiveSlide,
-    setCanRedo,
-    setCanUndo,
     setPresentation,
     setPreviewMode,
     setSlideBackgroundColor,
@@ -29,7 +27,7 @@ import presentationReducer, {
     updateTextObjectStyle,
 } from '../store/slices/presentationSlice.js';
 
-test('loading a presentation resets selection, history flags and preview mode', () => {
+test('loading a presentation resets selection and preview mode', () => {
     const store = configureStore({ reducer: presentationReducer });
     const initial = store.getState();
     store.dispatch(addSlide('unused'));
@@ -56,13 +54,9 @@ test('loading a presentation resets selection, history flags and preview mode', 
 
     const secondObjectId = second.objects[0].id;
     store.dispatch(toggleSelectObject(secondObjectId));
-    store.dispatch(setCanUndo(true));
-    store.dispatch(setCanRedo(true));
     store.dispatch(setPreviewMode(true));
     expect(store.getState()).toMatchObject({
         selectedObjectIds: [secondObjectId],
-        canUndo: true,
-        canRedo: true,
         isPreviewMode: true,
     });
 
