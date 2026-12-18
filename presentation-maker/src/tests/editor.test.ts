@@ -1,91 +1,101 @@
-import { beforeEach, expect, test, vi } from 'vitest';
-import {
-    addEditorChangeHandler,
-    dispatch,
-    getHistoryState,
-    getPreviewMode,
-    getState,
-    redo,
-    setInitialState,
-    setPreviewMode,
-    undo,
-} from '../editor.js';
-import { createPresentation, updatePresentationName } from '../functions/presentation.js';
-import { addSlide } from '../functions/slide.js';
+import { beforeEach, expect, test } from 'vitest';
+import { createPresentation } from '../functions/presentation.js';
 import { store } from '../store/index.js';
-import { setPreviewMode as changePreviewMode } from '../store/slices/presentationSlice.js';
+import {
+    addSlide,
+    addTextObject,
+    redoPresentation,
+    selectObject,
+    setActiveSlide,
+    setPresentation,
+    setPreviewMode,
+    undoPresentation,
+    updatePresentationName,
+} from '../store/slices/presentationSlice.js';
 
-beforeEach(() => setInitialState(createPresentation('A', 'presentation')));
+const { dispatch, getState } = store;
+
+beforeEach(() => dispatch(setPresentation(createPresentation('A', 'presentation'))));
 
 test('undo and redo restore snapshots in order and stop at the ends', () => {
-    const initial = getState();
-    undo();
-    expect(getHistoryState()).toEqual({ canUndo: false, canRedo: false });
-    dispatch(updatePresentationName, 'B');
-    dispatch(addSlide, 'slide-1');
-    const final = getState();
-    undo();
-    expect(getState()?.name).toBe('B');
-    expect(getState()?.slides).toHaveLength(1);
-    expect(getHistoryState()).toEqual({ canUndo: true, canRedo: true });
-    undo();
-    expect(getState()).toBe(initial);
-    redo();
-    expect(getState()?.name).toBe('B');
-    redo();
-    redo();
-    expect(getState()).toBe(final);
-    expect(getHistoryState()).toEqual({ canUndo: true, canRedo: false });
+    const initial = getState().presentation.presentation;
+    dispatch(undoPresentation());
+    expect(getState().presentation).toMatchObject({ canUndo: false, canRedo: false });
+    dispatch(updatePresentationName('B'));
+    dispatch(addSlide('slide-1'));
+    const final = getState().presentation.presentation;
+
+    dispatch(undoPresentation());
+    expect(getState().presentation).toMatchObject({
+        presentation: { name: 'B', slides: [{ id: 'presentation-1' }] },
+        canUndo: true,
+        canRedo: true,
+    });
+    dispatch(undoPresentation());
+    expect(getState().presentation.presentation).toBe(initial);
+    dispatch(redoPresentation());
+    expect(getState().presentation.presentation?.name).toBe('B');
+    dispatch(redoPresentation());
+    dispatch(redoPresentation());
+    expect(getState().presentation.presentation).toBe(final);
+    expect(getState().presentation).toMatchObject({ canUndo: true, canRedo: false });
 });
 
-test('a new change after undo clears redo, preview does not', () => {
-    dispatch(addSlide, 'slide-2');
-    undo();
-    setPreviewMode(true);
-    setPreviewMode(false);
-    expect(getHistoryState()).toEqual({ canUndo: false, canRedo: true });
-    dispatch(updatePresentationName, 'C');
-    redo();
-    expect(getState()?.name).toBe('C');
-    expect(getState()?.slides).toHaveLength(1);
-    expect(getHistoryState().canRedo).toBe(false);
+test('a new edit clears redo after undo, while opening and closing preview preserves it', () => {
+    dispatch(addSlide('slide-2'));
+    dispatch(undoPresentation());
+    dispatch(setPreviewMode(true));
+    dispatch(setPreviewMode(false));
+    expect(getState().presentation).toMatchObject({ canUndo: false, canRedo: true });
+
+    dispatch(updatePresentationName('C'));
+    dispatch(redoPresentation());
+    expect(getState().presentation).toMatchObject({
+        presentation: { name: 'C', slides: [{ id: 'presentation-1' }] },
+        canRedo: false,
+    });
 });
 
 test('loading a presentation clears both stacks', () => {
-    dispatch(addSlide, 'slide-3');
-    dispatch(addSlide, 'slide-4');
-    undo();
-    setInitialState(createPresentation('New', 'presentation'));
-    expect(getHistoryState()).toEqual({ canUndo: false, canRedo: false });
+    dispatch(addSlide('slide-3'));
+    dispatch(addSlide('slide-4'));
+    dispatch(undoPresentation());
+    dispatch(setPresentation(createPresentation('New', 'presentation')));
+    dispatch(undoPresentation());
+    dispatch(redoPresentation());
+    expect(getState().presentation).toMatchObject({
+        presentation: { name: 'New', slides: [{ id: 'presentation-1' }] },
+        canUndo: false,
+        canRedo: false,
+    });
 });
 
-test('subscribers can be removed independently', () => {
-    const render = vi.fn();
-    const sync = vi.fn();
-    const unsubscribeRender = addEditorChangeHandler(render);
-    const unsubscribeSync = addEditorChangeHandler(sync);
-    dispatch(addSlide, 'slide-5');
-    unsubscribeSync();
-    undo();
-    redo();
-    unsubscribeRender();
-    expect(render).toHaveBeenCalledTimes(3);
-    expect(sync).toHaveBeenCalledTimes(1);
+test('undo skips navigation and selection and clears IDs of objects it removes', () => {
+    dispatch(addSlide('slide-5'));
+    dispatch(addTextObject({ slideId: 'slide-5', objectId: 'text' }));
+    dispatch(selectObject('text'));
+    expect(getState().presentation.selectedObjectIds).toEqual(['text']);
+    dispatch(setActiveSlide('presentation-1'));
+    dispatch(setActiveSlide('slide-5'));
+    dispatch(selectObject('text'));
+
+    dispatch(undoPresentation());
+    expect(getState().presentation).toMatchObject({
+        activeSlideId: 'slide-5',
+        selectedObjectIds: [],
+        presentation: { slides: [{ id: 'presentation-1' }, { id: 'slide-5', objects: [] }] },
+    });
 });
 
-test('editor commands and Redux actions share the presentation and preview state', () => {
-    const original = store.getState().presentation.presentation;
-    setPreviewMode(true);
-    dispatch(addSlide, 'slide-6');
-
-    const updated = store.getState().presentation;
-    expect(updated.presentation?.slides.map((slide) => slide.id)).toEqual(['presentation-1', 'slide-6']);
-    expect(updated.isPreviewMode).toBe(true);
-
-    store.dispatch(changePreviewMode(false));
-    expect(getPreviewMode()).toBe(false);
-    undo();
-    expect(store.getState().presentation.presentation).toBe(original);
-    redo();
-    expect(store.getState().presentation.presentation).toBe(updated.presentation);
+test('redo switches to the restored slide and preserves preview mode', () => {
+    dispatch(addSlide('slide-6'));
+    dispatch(undoPresentation());
+    dispatch(setPreviewMode(true));
+    dispatch(redoPresentation());
+    expect(getState().presentation).toMatchObject({
+        activeSlideId: 'slide-6',
+        isPreviewMode: true,
+        canUndo: true,
+        canRedo: false,
+    });
 });

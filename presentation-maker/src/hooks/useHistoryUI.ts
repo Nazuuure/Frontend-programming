@@ -1,31 +1,19 @@
-import { useCallback, useEffect, useState } from 'react';
-import { addEditorChangeHandler, getHistoryState, getPreviewMode, getState, redo, undo } from '../editor.js';
+import { useCallback, useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../store/index.js';
+import { redoPresentation, undoPresentation } from '../store/slices/presentationSlice.js';
+import { useAppDispatch } from './useAppDispatch.js';
 
-export function useHistoryUI(selectSlide: (id: string | undefined) => void) {
-    const [history, setHistory] = useState(getHistoryState);
-
-    useEffect(() => addEditorChangeHandler(() => setHistory(getHistoryState())), []);
-
-    const restore = useCallback(
-        (action: () => void) => {
-            const before = getState();
-            action();
-            const after = getState();
-            if (!before || !after || before === after) return;
-            
-
-            const changed = after.slides.find((slide) => !before.slides.includes(slide));
-            if (changed) selectSlide(changed.id);
-        },
-        [selectSlide],
-    );
-
-    const onUndo = useCallback(() => restore(undo), [restore]);
-    const onRedo = useCallback(() => restore(redo), [restore]);
+export function useHistoryUI(isPreviewMode: boolean) {
+    const dispatch = useAppDispatch();
+    const canUndo = useSelector((state: RootState) => state.presentation.canUndo);
+    const canRedo = useSelector((state: RootState) => state.presentation.canRedo);
+    const onUndo = useCallback(() => dispatch(undoPresentation()), [dispatch]);
+    const onRedo = useCallback(() => dispatch(redoPresentation()), [dispatch]);
 
     useEffect(() => {
         function handleKeyDown(event: KeyboardEvent) {
-            if (getPreviewMode() || event.isComposing || event.altKey || !(event.ctrlKey || event.metaKey))
+            if (isPreviewMode || event.isComposing || event.altKey || !(event.ctrlKey || event.metaKey))
                 return;
             const target = event.target;
             if (
@@ -45,7 +33,7 @@ export function useHistoryUI(selectSlide: (id: string | undefined) => void) {
 
         window.addEventListener('keydown', handleKeyDown, true);
         return () => window.removeEventListener('keydown', handleKeyDown, true);
-    }, [onUndo, onRedo]);
+    }, [isPreviewMode, onUndo, onRedo]);
 
-    return { ...history, onUndo, onRedo };
+    return { canUndo, canRedo, onUndo, onRedo };
 }

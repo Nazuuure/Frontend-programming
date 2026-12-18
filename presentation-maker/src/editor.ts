@@ -1,81 +1,58 @@
-import { store } from './store/index.js';
+import type { Middleware } from '@reduxjs/toolkit';
 import {
-    applyEditorChange,
+    redoPresentation,
+    restorePresentation,
+    setCanRedo,
+    setCanUndo,
     setPresentation,
-    setPreviewMode as changePreviewMode,
+    undoPresentation,
+    type PresentationState,
 } from './store/slices/presentationSlice.js';
-import type { Presentation } from './types.js';
+import type { Presentation } from './types/presentation.js';
 
-const past: Presentation[] = [];
-const future: Presentation[] = [];
+const editorHistory: Middleware<object, { presentation: PresentationState }> =
+    ({ dispatch, getState }) =>
+    (next) => {
+        const past: Presentation[] = [];
+        const future: Presentation[] = [];
 
-function setInitialState(presentation: Presentation): void {
-    past.length = 0;
-    future.length = 0;
-    store.dispatch(setPresentation(presentation));
-}
+        return (action) => {
+            if (setPresentation.match(action)) {
+                past.length = 0;
+                future.length = 0;
+                return next(action);
+            }
+            if (restorePresentation.match(action)) return next(action);
 
-function getState(): Presentation | null {
-    return store.getState().presentation.presentation;
-}
+            const { presentation, activeSlideId, canUndo, canRedo } = getState().presentation;
+            const result = next(action);
+            if (!presentation) return result;
 
-function addEditorChangeHandler(handler: () => void) {
-    return store.subscribe(handler);
-}
+            const isUndo = undoPresentation.match(action);
+            if (isUndo || redoPresentation.match(action)) {
+                const source = isUndo ? past : future;
+                const destination = isUndo ? future : past;
+                const restored = source.pop();
+                if (!restored) return result;
 
-export function getCanUndo() {
-    return past.length > 0;
-}
+                destination.push(presentation);
+                const changedSlide = restored.slides.find((slide) => !presentation.slides.includes(slide));
+                dispatch(
+                    restorePresentation({
+                        presentation: restored,
+                        activeSlideId: changedSlide?.id ?? activeSlideId,
+                        canUndo: past.length > 0,
+                        canRedo: future.length > 0,
+                    }),
+                );
+            } else if (getState().presentation.presentation !== presentation) {
+                past.push(presentation);
+                future.length = 0;
+                if (!canUndo) dispatch(setCanUndo(true));
+                if (canRedo) dispatch(setCanRedo(false));
+            }
+            return result;
+        };
+    };
 
-export function getCanRedo() {
-    return future.length > 0;
-}
-
-export function getHistoryState() {
-    return { canUndo: getCanUndo(), canRedo: getCanRedo() };
-}
-
-export function undo() {
-    const currentPresentation = getState();
-    if (!currentPresentation) return;
-    const previous = past.pop();
-    if (!previous) return;
-    future.push(currentPresentation);
-    store.dispatch(applyEditorChange(previous));
-}
-
-export function redo() {
-    const currentPresentation = getState();
-    if (!currentPresentation) return;
-    const next = future.pop();
-    if (!next) return;
-    past.push(currentPresentation);
-    store.dispatch(applyEditorChange(next));
-}
-
-function dispatch<P extends unknown[]>(
-    modifier: (model: Presentation, ...args: P) => Presentation,
-    ...args: P
-): void {
-    const currentPresentation = getState();
-    if (!currentPresentation) {
-        console.error('State is not initialized! Call setInitialState first.');
-        return;
-    }
-
-    const next = modifier(currentPresentation, ...args);
-    if (next === currentPresentation) return;
-    past.push(currentPresentation);
-    future.length = 0;
-    store.dispatch(applyEditorChange(next));
-}
-
-function setPreviewMode(mode: boolean): void {
-    store.dispatch(changePreviewMode(mode));
-}
-
-function getPreviewMode(): boolean {
-    return store.getState().presentation.isPreviewMode;
-}
-
-export { addEditorChangeHandler, dispatch, getPreviewMode, getState, setInitialState, setPreviewMode };
+export { editorHistory };

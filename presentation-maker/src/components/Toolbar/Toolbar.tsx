@@ -1,7 +1,6 @@
 import ImageUpload from '../ImageUpload/ImageUpload.js';
 import IconButton from '../IconButton/IconButton.js';
 import { useToolbar } from '../../hooks/useToolbar.js';
-import { setPreviewMode } from '../../editor.js';
 import TextInput from '../TextInput/TextInput.js';
 import styles from './Toolbar.module.css';
 import type { Presentation } from '../../types.js';
@@ -14,7 +13,6 @@ type ToolbarProps = {
     toolsRef: React.Ref<HTMLDivElement>;
     presentation: Presentation;
     currentSlideId: string | undefined;
-    onSelectSlide: (id: string) => void;
     onDeleteSlide: (id: string) => void;
 };
 
@@ -22,7 +20,6 @@ function Toolbar({
     toolsRef,
     presentation,
     currentSlideId,
-    onSelectSlide,
     onDeleteSlide,
     canUndo,
     canRedo,
@@ -39,11 +36,12 @@ function Toolbar({
         handleAddText,
         handleAddSlide,
         handleSavePresentation,
+        handlePreview,
         handleUpload,
         exportToPdf,
         isExporting,
         slide,
-    } = useToolbar(presentation, currentSlideId, onSelectSlide);
+    } = useToolbar(presentation, currentSlideId);
 
     return (
         <>
@@ -75,7 +73,7 @@ function Toolbar({
                 <IconButton
                     icon="play"
                     label="Показать презентацию"
-                    onClick={() => setPreviewMode(true)}
+                    onClick={handlePreview}
                     disabled={!slide || isExporting}
                 />
                 <IconButton

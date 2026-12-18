@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../store/index.js';
+import { removeSlides, setActiveSlide } from '../store/slices/presentationSlice.js';
 import type { Presentation } from '../types.js';
-import { dispatch } from '../editor.js';
-import { removeSlides } from '../functions/slide.js';
-import { useHistoryUI } from './useHistoryUI.js';
+import { useAppDispatch } from './useAppDispatch.js';
 
 export function useSlideNavigation(presentation: Presentation | null, isPreviewMode: boolean) {
+    const dispatch = useAppDispatch();
     const slides = presentation?.slides;
-    const [activeSlideId, setActiveSlideId] = useState<string | undefined>(slides?.[0]?.id);
-    const selectedSlide = slides?.find((slide) => slide.id === activeSlideId) ?? slides?.[0];
-    const history = useHistoryUI(setActiveSlideId);
+    const activeSlideId = useSelector((state: RootState) => state.presentation.activeSlideId);
+    const selectedSlide = slides?.find((slide) => slide.id === activeSlideId);
+    const handleSelectSlide = useCallback((slideId: string) => dispatch(setActiveSlide(slideId)), [dispatch]);
 
     useEffect(() => {
         if (isPreviewMode || !slides || !selectedSlide) return;
@@ -21,19 +23,15 @@ export function useSlideNavigation(presentation: Presentation | null, isPreviewM
             event.preventDefault();
             const index = slides.indexOf(selectedSlide);
             const target = slides[index + (next ? 1 : -1)];
-            if (target) setActiveSlideId(target.id);
+            if (target) handleSelectSlide(target.id);
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isPreviewMode, slides, selectedSlide]);
+    }, [isPreviewMode, slides, selectedSlide, handleSelectSlide]);
 
     function handleDeleteSlide(slideId: string) {
-        if (!slides) return;
-        const index = slides.findIndex((slide) => slide.id === slideId);
-        if (index < 0) return;
-        dispatch(removeSlides, [slideId]);
-        if (slideId === selectedSlide?.id) setActiveSlideId(slides[index + 1]?.id ?? slides[index - 1]?.id);
+        dispatch(removeSlides({ slideIds: [slideId] }));
     }
 
-    return { selectedSlide, setActiveSlideId, history, handleDeleteSlide };
+    return { selectedSlide, handleSelectSlide, handleDeleteSlide };
 }

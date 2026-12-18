@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import type { GradientBackground, GradientAxis, Slide } from '../types.js';
 import { axisAngle, centeredAxis, rotateAxis } from '../functions/background.js';
-import { dispatch } from '../editor.js';
 import {
-    dispatchClearSlideBackground,
-    dispatchSetSlideBackgroundColor,
-    dispatchSetSlideBackgroundGradient,
-    dispatchSetSlideBackgroundImage,
-} from '../functions/dispatchFunctions.js';
+    clearSlideBackground,
+    setSlideBackgroundColor,
+    setSlideBackgroundGradient,
+    setSlideBackgroundImage,
+} from '../store/slices/presentationSlice.js';
+import { useAppDispatch } from './useAppDispatch.js';
 
 export function useSlideProperties(slide: Slide, onPreview: (value: GradientBackground | null) => void) {
+    const dispatch = useAppDispatch();
     const [showGradient, setShowGradient] = useState(false);
     const colorInput = useRef<HTMLInputElement>(null);
     const { id: slideId, background } = slide;
@@ -33,24 +34,26 @@ export function useSlideProperties(slide: Slide, onPreview: (value: GradientBack
     }, [editing]);
 
     function changeGradient(changes: Partial<GradientBackground>) {
-        dispatch(dispatchSetSlideBackgroundGradient, {
-            slideId,
-            colors,
-            angle,
-            gradientType,
-            axis,
-            ...changes,
-        });
+        dispatch(
+            setSlideBackgroundGradient({
+                slideId,
+                colors,
+                angle,
+                gradientType,
+                axis,
+                ...changes,
+            }),
+        );
     }
 
     function handleUpload(imageUrl: string) {
         setShowGradient(false);
-        dispatch(dispatchSetSlideBackgroundImage, { slideId, imageUrl });
+        dispatch(setSlideBackgroundImage({ slideId, imageUrl }));
     }
 
     function changeColor(color: string) {
         setShowGradient(false);
-        dispatch(dispatchSetSlideBackgroundColor, { slideId, color });
+        dispatch(setSlideBackgroundColor({ slideId, color }));
     }
 
     function toggleGradient() {
@@ -60,7 +63,7 @@ export function useSlideProperties(slide: Slide, onPreview: (value: GradientBack
 
     function clearBackground() {
         setShowGradient(false);
-        dispatch(dispatchClearSlideBackground, { slideId });
+        dispatch(clearSlideBackground({ slideId }));
     }
 
     function changeGradientColor(index: number, color: string) {

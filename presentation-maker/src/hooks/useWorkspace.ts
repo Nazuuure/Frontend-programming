@@ -4,10 +4,11 @@ import { useSelection } from './useSelection.js';
 import { useDrag } from './useDrag.js';
 import { useSlideScale } from './useSlideScale.js';
 import type { GradientBackground, Slide } from '../types.js';
-import { dispatch } from '../editor.js';
-import { dispatchResizeObject, dispatchUpdateTextObjectContent } from '../functions/dispatchFunctions.js';
+import { resizeObject, updateTextObjectContent } from '../store/slices/presentationSlice.js';
+import { useAppDispatch } from './useAppDispatch.js';
 
 export function useWorkspace(slide: Slide) {
+    const dispatch = useAppDispatch();
     const [preview, setPreview] = useState<GradientBackground | null>(null);
     const { workspace, scale } = useSlideScale();
     const { selectedObjectIds, selectedObject, handleSelect, handleWorkspaceClick } = useSelection(slide);
@@ -19,16 +20,16 @@ export function useWorkspace(slide: Slide) {
 
     const handleResizeEnd = useCallback(
         (objectId: string, width: number, height: number) => {
-            dispatch(dispatchResizeObject, { slideId: slide.id, objectId, newSizes: { width, height } });
+            dispatch(resizeObject({ slideId: slide.id, objectId, newSizes: { width, height } }));
         },
-        [slide.id],
+        [dispatch, slide.id],
     );
 
     const handleTextChange = useCallback(
         (objectId: string, content: string) => {
-            dispatch(dispatchUpdateTextObjectContent, { slideId: slide.id, objectId, content });
+            dispatch(updateTextObjectContent({ slideId: slide.id, objectId, content }));
         },
-        [slide.id],
+        [dispatch, slide.id],
     );
 
     const background = selectedObjectIds.length ? slide.background : (preview ?? slide.background);

@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react';
 import type { TextObject, TextStylesOptions } from '../types.js';
-import { dispatch } from '../editor.js';
-import { dispatchUpdateTextObjectStyle } from '../functions/dispatchFunctions.js';
+import { updateTextObjectStyle } from '../store/slices/presentationSlice.js';
+import { useAppDispatch } from './useAppDispatch.js';
 
 const minSize = 8;
 const maxSize = 200;
 
 export function useTextStyle(slideId: string, object: TextObject) {
+    const dispatch = useAppDispatch();
     const { fontSize } = object;
     const sizeInput = useRef<HTMLInputElement>(null);
 
@@ -15,7 +16,7 @@ export function useTextStyle(slideId: string, object: TextObject) {
     }, [object.id, object.fontSize]);
 
     function updateStyle(newStyles: TextStylesOptions) {
-        dispatch(dispatchUpdateTextObjectStyle, { slideId, objectId: object.id, newStyles });
+        dispatch(updateTextObjectStyle({ slideId, objectId: object.id, newStyles }));
     }
 
     function changeSize(value: number) {

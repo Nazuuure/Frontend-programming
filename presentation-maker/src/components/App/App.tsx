@@ -6,6 +6,7 @@ import Workspace from '../Workspace/Workspace.js';
 import PreviewOverlay from '../PreviewOverlay/PreviewOverlay.js';
 import styles from './App.module.css';
 import { useAppDispatch } from '../../hooks/useAppDispatch.js';
+import { useHistoryUI } from '../../hooks/useHistoryUI.js';
 import { useSlideNavigation } from '../../hooks/useSlideNavigation.js';
 import type { RootState } from '../../store/index.js';
 import { setPreviewMode } from '../../store/slices/presentationSlice.js';
@@ -14,7 +15,8 @@ function App() {
     const presentation = useSelector((state: RootState) => state.presentation.presentation);
     const isPreviewMode = useSelector((state: RootState) => state.presentation.isPreviewMode);
     const dispatch = useAppDispatch();
-    const { selectedSlide, setActiveSlideId, history, handleDeleteSlide } = useSlideNavigation(
+    const history = useHistoryUI(isPreviewMode);
+    const { selectedSlide, handleSelectSlide, handleDeleteSlide } = useSlideNavigation(
         presentation,
         isPreviewMode,
     );
@@ -32,14 +34,13 @@ function App() {
                 toolsRef={setToolbarContainer}
                 presentation={presentation}
                 currentSlideId={selectedSlide?.id}
-                onSelectSlide={setActiveSlideId}
                 onDeleteSlide={handleDeleteSlide}
             />
             <div className={styles.mainArea}>
                 <SlideList
                     presentation={presentation}
                     selectedSlideId={selectedSlide?.id}
-                    onSelectSlide={setActiveSlideId}
+                    onSelectSlide={handleSelectSlide}
                     onDeleteSlide={handleDeleteSlide}
                 />
                 {selectedSlide ? (

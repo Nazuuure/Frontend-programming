@@ -1,10 +1,11 @@
 import { SLIDE_WIDTH, SLIDE_HEIGHT } from '../constants.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Slide } from '../types.js';
-import { dispatch } from '../editor.js';
-import { dispatchMoveObjects } from '../functions/dispatchFunctions.js';
+import { moveObjects } from '../store/slices/presentationSlice.js';
+import { useAppDispatch } from './useAppDispatch.js';
 
 export function useDrag(slide: Slide, selectedObjectIds: string[], scale: number) {
+    const dispatch = useAppDispatch();
     const slideRef = useRef<HTMLDivElement>(null);
     const dragController = useRef<AbortController | null>(null);
     const dragged = useRef(false);
@@ -65,12 +66,12 @@ export function useDrag(slide: Slide, selectedObjectIds: string[], scale: number
                     const delta = getOffset(event);
                     if (!delta.x && !delta.y) return;
 
-                    dispatch(dispatchMoveObjects, { slideId: slide.id, objectIds: selectedObjectIds, delta });
+                    dispatch(moveObjects({ slideId: slide.id, objectIds: selectedObjectIds, delta }));
                 },
                 { signal },
             );
         },
-        [slide, selectedObjectIds, scale],
+        [dispatch, slide, selectedObjectIds, scale],
     );
 
     const handleMouseDownCapture = useCallback(() => {

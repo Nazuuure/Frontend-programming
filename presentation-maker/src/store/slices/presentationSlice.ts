@@ -1,4 +1,4 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createAction, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { createSlideReducer } from '../../functions/createSlideReducer.js';
 import {
     dispatchAddImageObject,
@@ -33,6 +33,13 @@ type PresentationState = {
     isPreviewMode: boolean;
 };
 
+type RestorePresentation = Pick<PresentationState, 'activeSlideId' | 'canUndo' | 'canRedo'> & {
+    presentation: Presentation;
+};
+
+const undoPresentation = createAction('presentation/undo');
+const redoPresentation = createAction('presentation/redo');
+
 const initialState: PresentationState = {
     presentation: null,
     activeSlideId: null,
@@ -49,23 +56,35 @@ const presentationSlice = createSlice({
         setPresentation(_, { payload }: PayloadAction<Presentation>) {
             return { ...initialState, presentation: payload, activeSlideId: payload.slides[0]?.id ?? null };
         },
-        applyEditorChange(state, { payload }: PayloadAction<Presentation>) {
-            state.presentation = payload;
-            const activeSlide = payload.slides.find((slide) => slide.id === state.activeSlideId);
+        restorePresentation(state, { payload }: PayloadAction<RestorePresentation>) {
+            const { presentation, activeSlideId, canUndo, canRedo } = payload;
+            const activeSlide =
+                presentation.slides.find((slide) => slide.id === activeSlideId) ?? presentation.slides[0];
+            const restoredSlideId = activeSlide?.id ?? null;
 
-            if (!activeSlide) {
-                state.activeSlideId = payload.slides[0]?.id ?? null;
+            if (restoredSlideId !== state.activeSlideId) {
                 state.selectedObjectIds = [];
-            } else if (state.selectedObjectIds.length) {
+            } else if (activeSlide && state.selectedObjectIds.length) {
                 state.selectedObjectIds = state.selectedObjectIds.filter((id) =>
                     activeSlide.objects.some((object) => object.id === id),
                 );
             }
+            state.presentation = presentation;
+            state.activeSlideId = restoredSlideId;
+            state.canUndo = canUndo;
+            state.canRedo = canRedo;
         },
         setActiveSlide(state, { payload }: PayloadAction<string>) {
+            if (state.activeSlideId === payload) return;
             if (!state.presentation?.slides.some((slide) => slide.id === payload)) return;
             state.activeSlideId = payload;
             state.selectedObjectIds = [];
+        },
+        selectObject(state, { payload }: PayloadAction<string>) {
+            const activeSlide = state.presentation?.slides.find((slide) => slide.id === state.activeSlideId);
+            if (activeSlide?.objects.some((object) => object.id === payload)) {
+                state.selectedObjectIds = [payload];
+            }
         },
         toggleSelectObject(state, { payload }: PayloadAction<string>) {
             const activeSlide = state.presentation?.slides.find((slide) => slide.id === state.activeSlideId);
@@ -161,11 +180,13 @@ const presentationSlice = createSlice({
 });
 
 export type { PresentationState };
+export { undoPresentation, redoPresentation };
 
 export const {
     setPresentation,
-    applyEditorChange,
+    restorePresentation,
     setActiveSlide,
+    selectObject,
     toggleSelectObject,
     clearSelection,
     setCanUndo,
