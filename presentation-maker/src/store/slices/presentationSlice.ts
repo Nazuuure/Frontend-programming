@@ -49,6 +49,19 @@ const presentationSlice = createSlice({
         setPresentation(_, { payload }: PayloadAction<Presentation>) {
             return { ...initialState, presentation: payload, activeSlideId: payload.slides[0]?.id ?? null };
         },
+        applyEditorChange(state, { payload }: PayloadAction<Presentation>) {
+            state.presentation = payload;
+            const activeSlide = payload.slides.find((slide) => slide.id === state.activeSlideId);
+
+            if (!activeSlide) {
+                state.activeSlideId = payload.slides[0]?.id ?? null;
+                state.selectedObjectIds = [];
+            } else if (state.selectedObjectIds.length) {
+                state.selectedObjectIds = state.selectedObjectIds.filter((id) =>
+                    activeSlide.objects.some((object) => object.id === id),
+                );
+            }
+        },
         setActiveSlide(state, { payload }: PayloadAction<string>) {
             if (!state.presentation?.slides.some((slide) => slide.id === payload)) return;
             state.activeSlideId = payload;
@@ -151,6 +164,7 @@ export type { PresentationState };
 
 export const {
     setPresentation,
+    applyEditorChange,
     setActiveSlide,
     toggleSelectObject,
     clearSelection,

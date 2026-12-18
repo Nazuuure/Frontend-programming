@@ -3,6 +3,7 @@ import {
     addEditorChangeHandler,
     dispatch,
     getHistoryState,
+    getPreviewMode,
     getState,
     redo,
     setInitialState,
@@ -11,6 +12,8 @@ import {
 } from '../editor.js';
 import { createPresentation, updatePresentationName } from '../functions/presentation.js';
 import { addSlide } from '../functions/slide.js';
+import { store } from '../store/index.js';
+import { setPreviewMode as changePreviewMode } from '../store/slices/presentationSlice.js';
 
 beforeEach(() => setInitialState(createPresentation('A', 'presentation')));
 
@@ -68,4 +71,21 @@ test('subscribers can be removed independently', () => {
     unsubscribeRender();
     expect(render).toHaveBeenCalledTimes(3);
     expect(sync).toHaveBeenCalledTimes(1);
+});
+
+test('editor commands and Redux actions share the presentation and preview state', () => {
+    const original = store.getState().presentation.presentation;
+    setPreviewMode(true);
+    dispatch(addSlide, 'slide-6');
+
+    const updated = store.getState().presentation;
+    expect(updated.presentation?.slides.map((slide) => slide.id)).toEqual(['presentation-1', 'slide-6']);
+    expect(updated.isPreviewMode).toBe(true);
+
+    store.dispatch(changePreviewMode(false));
+    expect(getPreviewMode()).toBe(false);
+    undo();
+    expect(store.getState().presentation.presentation).toBe(original);
+    redo();
+    expect(store.getState().presentation.presentation).toBe(updated.presentation);
 });

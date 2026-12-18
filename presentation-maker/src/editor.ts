@@ -1,30 +1,26 @@
+import { store } from './store/index.js';
+import {
+    applyEditorChange,
+    setPresentation,
+    setPreviewMode as changePreviewMode,
+} from './store/slices/presentationSlice.js';
 import type { Presentation } from './types.js';
 
-let currentPresentation: Presentation | null = null;
 const past: Presentation[] = [];
 const future: Presentation[] = [];
-const handlers = new Set<() => void>();
 
 function setInitialState(presentation: Presentation): void {
-    currentPresentation = presentation;
     past.length = 0;
     future.length = 0;
-    notifyChange();
+    store.dispatch(setPresentation(presentation));
 }
 
 function getState(): Presentation | null {
-    return currentPresentation;
-}
-
-function notifyChange() {
-    handlers.forEach((handler) => handler());
+    return store.getState().presentation.presentation;
 }
 
 function addEditorChangeHandler(handler: () => void) {
-    handlers.add(handler);
-    return () => {
-        handlers.delete(handler);
-    };
+    return store.subscribe(handler);
 }
 
 export function getCanUndo() {
@@ -40,27 +36,28 @@ export function getHistoryState() {
 }
 
 export function undo() {
+    const currentPresentation = getState();
     if (!currentPresentation) return;
     const previous = past.pop();
     if (!previous) return;
     future.push(currentPresentation);
-    currentPresentation = previous;
-    notifyChange();
+    store.dispatch(applyEditorChange(previous));
 }
 
 export function redo() {
+    const currentPresentation = getState();
     if (!currentPresentation) return;
     const next = future.pop();
     if (!next) return;
     past.push(currentPresentation);
-    currentPresentation = next;
-    notifyChange();
+    store.dispatch(applyEditorChange(next));
 }
 
 function dispatch<P extends unknown[]>(
     modifier: (model: Presentation, ...args: P) => Presentation,
     ...args: P
 ): void {
+    const currentPresentation = getState();
     if (!currentPresentation) {
         console.error('State is not initialized! Call setInitialState first.');
         return;
@@ -70,19 +67,15 @@ function dispatch<P extends unknown[]>(
     if (next === currentPresentation) return;
     past.push(currentPresentation);
     future.length = 0;
-    currentPresentation = next;
-    notifyChange();
+    store.dispatch(applyEditorChange(next));
 }
 
-let isPreviewMode = false;
-
 function setPreviewMode(mode: boolean): void {
-    isPreviewMode = mode;
-    notifyChange();
+    store.dispatch(changePreviewMode(mode));
 }
 
 function getPreviewMode(): boolean {
-    return isPreviewMode;
+    return store.getState().presentation.isPreviewMode;
 }
 
 export { addEditorChangeHandler, dispatch, getPreviewMode, getState, setInitialState, setPreviewMode };
