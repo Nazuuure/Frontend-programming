@@ -8,6 +8,7 @@ import { getPresentation, savePresentation } from '../services/presentation.js';
 import { uploadThumbnail } from '../services/storage.js';
 import { setPresentation } from '../store/slices/presentationSlice.js';
 import type { Presentation, Slide } from '../types.js';
+import { showToast } from '../store/slices/toastSlice.js';
 import { useAutoSave } from './useAutoSave.js';
 import { useAppDispatch } from './useAppDispatch.js';
 
@@ -73,7 +74,9 @@ export function usePresentations(userId: string, presentation: Presentation | nu
             const thumbnail = await createThumbnail(slide);
             await uploadThumbnail(id, thumbnail);
         } catch {
-            alert('Презентация сохранена, но миниатюру создать не удалось.');
+            dispatch(
+                showToast({ type: 'error', message: 'Слайды сохранены, но миниатюру создать не удалось.' }),
+            );
         }
     }
 
@@ -85,11 +88,14 @@ export function usePresentations(userId: string, presentation: Presentation | nu
             const id = await savePresentation(presentation, saved.id);
             if (!saved.id) navigate(`/editor/${id}`, { replace: true });
             setSaved({ id, presentation });
+            dispatch(showToast({ type: 'success', message: 'Презентация сохранена' }));
             const firstSlide = presentation.slides[0];
             if (firstSlide) await saveThumbnail(id, firstSlide);
         } catch (error) {
             setFailed(presentation);
-            alert('Не удалось сохранить презентацию. ' + presentationError(error));
+            dispatch(
+                showToast({ type: 'error', message: 'Не удалось сохранить. ' + presentationError(error) }),
+            );
         } finally {
             setSaving(false);
         }
@@ -107,6 +113,7 @@ export function usePresentations(userId: string, presentation: Presentation | nu
         ready,
         error,
         saving,
+        saveFailed,
         save,
         status,
         showLibrary: () => navigate('/'),

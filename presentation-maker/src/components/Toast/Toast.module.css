@@ -1,0 +1,35 @@
+.toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(94vw, 560px);
+    padding: 14px 18px;
+    border-radius: 12px;
+    transform: translateX(-50%);
+    background: #203d38;
+    color: white;
+    box-shadow: 0 8px 26px #19183024;
+    font:
+        15px/1.5 'Segoe UI',
+        sans-serif;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.toast[role='alert'] {
+    background: #93273e;
+}
+
+.close {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font-size: 21px;
+    cursor: pointer;
+}

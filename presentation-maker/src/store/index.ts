@@ -1,4 +1,5 @@
 import { combineReducers, configureStore, type UnknownAction } from '@reduxjs/toolkit';
+import toastReducer from './slices/toastSlice.js';
 import historyReducer, { recordPresentation, stepBackward, stepForward } from './slices/historySlice.js';
 import presentationReducer, {
     redoPresentation,
@@ -10,6 +11,7 @@ import presentationReducer, {
 const combinedReducer = combineReducers({
     presentation: presentationReducer,
     history: historyReducer,
+    toast: toastReducer,
 });
 
 type RootState = ReturnType<typeof combinedReducer>;
@@ -28,6 +30,7 @@ function rootReducer(state: RootState | undefined, action: UnknownAction): RootS
         const changedSlide = restored.slides.find((slide) => !currentSlides.has(slide));
         const activeSlideId = changedSlide?.id ?? state.presentation.activeSlideId;
         return {
+            ...state,
             presentation: presentationReducer(
                 state.presentation,
                 restorePresentation({ presentation: restored, activeSlideId }),

@@ -69,6 +69,7 @@
 }
 
 .library,
+.retry,
 .logout {
     flex: none;
     padding: 7px 14px;
@@ -86,6 +87,15 @@
     margin-right: 10px;
     color: white;
     background: #604de1;
+}
+
+.retry {
+    background: #fff0ef;
+    color: #b4243c;
+}
+
+.retry:hover {
+    background: #ffdedb;
 }
 
 .library:hover {
@@ -117,6 +127,7 @@
 }
 
 @media (max-width: 580px) {
+    .header:has(.retry) .library,
     .header:has(input) .library,
     .counter {
         display: none;

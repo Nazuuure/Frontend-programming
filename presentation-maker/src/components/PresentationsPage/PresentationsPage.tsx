@@ -3,6 +3,7 @@ import { usePresentationLibrary } from '../../hooks/usePresentationLibrary.js';
 import { logout, type User } from '../../services/auth.js';
 import Button from '../Button/Button.js';
 import PresentationItem from '../PresentationItem/PresentationItem.js';
+import Loading from '../Loading/Loading.js';
 import styles from './PresentationsPage.module.css';
 
 export default function PresentationsPage() {
@@ -38,7 +39,7 @@ export default function PresentationsPage() {
                         {error}
                     </p>
                 )}
-                {pending && <p role="status">Загрузка…</p>}
+                {pending && <Loading />}
                 {!pending && !items.length && !error && (
                     <div className={styles.empty}>
                         <img src="/favicon.svg" width="64" height="64" alt="" />

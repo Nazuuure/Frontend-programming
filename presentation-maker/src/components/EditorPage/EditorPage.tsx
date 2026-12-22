@@ -6,6 +6,7 @@ import Toolbar from '../Toolbar/Toolbar.js';
 import SlideList from '../SlideList/SlideList.js';
 import Workspace from '../Workspace/Workspace.js';
 import PreviewOverlay from '../PreviewOverlay/PreviewOverlay.js';
+import Loading from '../Loading/Loading.js';
 import styles from './EditorPage.module.css';
 import { useAppDispatch } from '../../hooks/useAppDispatch.js';
 import { useHistoryUI } from '../../hooks/useHistoryUI.js';
@@ -34,7 +35,7 @@ export default function EditorPage() {
                 {files.error} <Link to="/">Мои презентации</Link>
             </div>
         );
-    if (!files.ready || !presentation) return <div className={styles.empty}>Загрузка…</div>;
+    if (!files.ready || !presentation) return <Loading />;
 
     if (isPreviewMode) {
         return <PreviewOverlay presentation={presentation} onClose={() => dispatch(setPreviewMode(false))} />;

@@ -3,6 +3,7 @@ import AuthPage from '../AuthPage/AuthPage.js';
 import EditorPage from '../EditorPage/EditorPage.js';
 import PresentationsPage from '../PresentationsPage/PresentationsPage.js';
 import ProtectedRoute from '../ProtectedRoute/ProtectedRoute.js';
+import Toast from '../Toast/Toast.js';
 import ViewPage from '../ViewPage/ViewPage.js';
 
 const router = createBrowserRouter([
@@ -20,5 +21,10 @@ const router = createBrowserRouter([
 ]);
 
 export default function App() {
-    return <RouterProvider router={router} />;
+    return (
+        <>
+            <RouterProvider router={router} />
+            <Toast />
+        </>
+    );
 }

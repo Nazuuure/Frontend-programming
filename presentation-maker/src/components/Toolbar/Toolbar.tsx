@@ -84,6 +84,11 @@ function Toolbar({
                         </span>
                     </div>
                 )}
+                {files.saveFailed && (
+                    <Button className={styles.retry} onClick={files.save}>
+                        Повторить
+                    </Button>
+                )}
                 <span className={styles.counter}>
                     {presentation.slides.findIndex((item) => item.id === currentSlideId) + 1} /{' '}
                     {presentation.slides.length}

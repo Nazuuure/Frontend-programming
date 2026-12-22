@@ -10,6 +10,7 @@ import {
     setPreviewMode,
     updatePresentationName,
 } from '../store/slices/presentationSlice.js';
+import { showToast } from '../store/slices/toastSlice.js';
 import { useAppDispatch } from './useAppDispatch.js';
 
 export function useToolbar(presentation: Presentation, currentSlideId: string | undefined) {
@@ -22,7 +23,7 @@ export function useToolbar(presentation: Presentation, currentSlideId: string | 
 
     const handleAddText = () => {
         if (!currentSlideId) {
-            alert('Сначала выберите или добавьте слайд!');
+            dispatch(showToast({ type: 'error', message: 'Сначала выберите или добавьте слайд' }));
             return;
         }
         dispatch(
@@ -64,7 +65,9 @@ export function useToolbar(presentation: Presentation, currentSlideId: string | 
     const handleSaveName = () => {
         const nextName = NameSchema.safeParse(name);
         if (!nextName.success) {
-            alert('Название должно содержать от 1 до 200 символов.');
+            dispatch(
+                showToast({ type: 'error', message: 'Название должно содержать от 1 до 200 символов.' }),
+            );
             return;
         }
         if (nextName.data !== presentation.name) {

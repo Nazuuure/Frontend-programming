@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useSession } from '../../hooks/useSession.js';
 import Button from '../Button/Button.js';
+import Loading from '../Loading/Loading.js';
 import styles from './ProtectedRoute.module.css';
 
 export default function ProtectedRoute() {
@@ -17,6 +18,6 @@ export default function ProtectedRoute() {
         );
     }
 
-    if (!user) return <div className={styles.status}>Загрузка…</div>;
+    if (!user) return <Loading />;
     return <Outlet context={user} />;
 }

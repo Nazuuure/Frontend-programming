@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useView } from '../../hooks/useView.js';
 import PreviewOverlay from '../PreviewOverlay/PreviewOverlay.js';
+import Loading from '../Loading/Loading.js';
 import styles from './ViewPage.module.css';
 
 export default function ViewPage() {
@@ -13,6 +14,6 @@ export default function ViewPage() {
                 {error} <Link to="/">Мои презентации</Link>
             </div>
         );
-    if (!presentation) return <div className={styles.status}>Загрузка…</div>;
+    if (!presentation) return <Loading />;
     return <PreviewOverlay presentation={presentation} onClose={() => navigate('/')} />;
 }
