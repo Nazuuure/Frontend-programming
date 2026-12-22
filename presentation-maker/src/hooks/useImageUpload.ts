@@ -1,33 +1,47 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { uploadSlideImage } from '../services/storage.js';
+import { showToast } from '../store/slices/toastSlice.js';
+import { useAppDispatch } from './useAppDispatch.js';
 
 export function useImageUpload(onUpload: (imageUrl: string) => void) {
     const fileInput = useRef<HTMLInputElement>(null);
+    const [pending, setPending] = useState(false);
+    const dispatch = useAppDispatch();
 
-    function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
         const file = event.currentTarget.files?.[0];
         event.currentTarget.value = '';
-        if (!file) return;
+        if (!file || pending) return;
 
-        if (!file.type.startsWith('image/')) {
-            alert('Выберите файл изображения.');
+        if (!['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(file.type)) {
+            dispatch(showToast({ type: 'error', message: 'Выберите изображение PNG, JPEG, GIF или WebP' }));
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            dispatch(showToast({ type: 'error', message: 'Размер изображения превышает 5 МиБ' }));
             return;
         }
 
-        const reader = new FileReader();
-        reader.onerror = () => alert('Не удалось прочитать файл.');
-        reader.onload = () => {
-            const imageUrl = reader.result;
-            if (typeof imageUrl !== 'string') return;
-
+        setPending(true);
+        const preview = URL.createObjectURL(file);
+        try {
             const image = new Image();
-            image.onerror = () =>
-                alert('Не удалось открыть изображение. Проверьте файл или выберите другой.');
-
-            image.onload = () => onUpload(imageUrl);
-            image.src = imageUrl;
-        };
-        reader.readAsDataURL(file);
+            image.src = preview;
+            await image.decode();
+            const url = await uploadSlideImage(file);
+            if (fileInput.current) onUpload(url);
+        } catch {
+            dispatch(
+                showToast({
+                    type: 'error',
+                    message: 'Не удалось загрузить изображение. Проверьте файл и подключение к серверу.',
+                }),
+            );
+        } finally {
+            URL.revokeObjectURL(preview);
+            setPending(false);
+        }
     }
 
-    return { fileInput, handleFileChange, openFile: () => fileInput.current?.click() };
+    return { fileInput, handleFileChange, pending, openFile: () => fileInput.current?.click() };
 }

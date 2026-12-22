@@ -10,16 +10,21 @@ type ImageUploadProps = {
 };
 
 export default function ImageUpload({ icon, label, disabled, onUpload }: ImageUploadProps) {
-    const { fileInput, handleFileChange, openFile } = useImageUpload(onUpload);
+    const { fileInput, handleFileChange, pending, openFile } = useImageUpload(onUpload);
 
     return (
         <>
-            <IconButton icon={icon} label={label} disabled={disabled} onClick={openFile} />
+            <IconButton
+                icon={icon}
+                label={pending ? 'Загрузка изображения…' : label}
+                disabled={disabled || pending}
+                onClick={openFile}
+            />
             <input
                 className={styles.fileInput}
                 type="file"
                 ref={fileInput}
-                accept="image/*"
+                accept="image/png,image/jpeg,image/gif,image/webp"
                 onChange={handleFileChange}
             />
         </>

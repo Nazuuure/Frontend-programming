@@ -1,3 +1,5 @@
+import { unlink } from 'node:fs/promises';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, test } from 'node:test';
@@ -9,6 +11,28 @@ after(() => app.close());
 const presentations = '/api/presentations';
 const credentials = { email: 'student@example.com', password: 'secret123' };
 const data = JSON.stringify({ id: 'demo', name: 'Доклад', slides: [{ id: '1', objects: [] }] });
+
+const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+    'base64',
+);
+
+async function upload(url: string, headers: { authorization: string }, bytes: Buffer) {
+    const form = new FormData();
+    const image = url.endsWith('/upload');
+    form.append(
+        image ? 'file' : 'thumbnail',
+        new Blob([new Uint8Array(bytes)], { type: 'image/png' }),
+        'slide.png',
+    );
+    const body = new Response(form);
+    return app.inject({
+        method: image ? 'POST' : 'PUT',
+        url,
+        headers: { ...headers, 'content-type': body.headers.get('content-type')! },
+        payload: Buffer.from(await body.arrayBuffer()),
+    });
+}
 
 async function register(email: string) {
     const response = await app.inject({
@@ -128,26 +152,10 @@ test('миниатюру видит и меняет только владеле�
     });
     const document = `${presentations}/${created.json().id}`;
     const url = `${document}/thumbnail`;
-    const png = Buffer.from(
-        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
-        'base64',
-    );
 
-    async function upload(headers: typeof owner, bytes: Buffer) {
-        const form = new FormData();
-        form.append('thumbnail', new Blob([new Uint8Array(bytes)], { type: 'image/png' }), 'slide.png');
-        const body = new Response(form);
-        return app.inject({
-            method: 'PUT',
-            url,
-            headers: { ...headers, 'content-type': body.headers.get('content-type')! },
-            payload: Buffer.from(await body.arrayBuffer()),
-        });
-    }
-
-    assert.equal((await upload(owner, Buffer.from('текст'))).statusCode, 400);
-    assert.equal((await upload(other, png)).statusCode, 404);
-    assert.deepEqual((await upload(owner, png)).json(), { url });
+    assert.equal((await upload(url, owner, Buffer.from('текст'))).statusCode, 400);
+    assert.equal((await upload(url, other, png)).statusCode, 404);
+    assert.deepEqual((await upload(url, owner, png)).json(), { url });
     assert.equal((await app.inject(url)).statusCode, 401);
     assert.equal((await app.inject({ url, headers: other })).statusCode, 404);
     const list = await app.inject({ url: presentations, headers: owner });
@@ -162,4 +170,23 @@ test('миниатюру видит и меняет только владеле�
     const changed = await app.inject({ ...edit, payload: { data: '{"slides":[]}' } });
     assert.equal(changed.json().thumbnail, null);
     assert.equal((await app.inject({ url, headers: owner })).statusCode, 404);
+});
+
+test('сервер принимает изображение с токеном и возвращает статическую ссылку', async () => {
+    const headers = await register('image@example.com');
+    const url = presentations + '/upload';
+    assert.equal((await upload(url, { authorization: '' }, png)).statusCode, 401);
+    assert.equal((await upload(url, headers, Buffer.from('ошибка'))).statusCode, 400);
+    assert.equal((await upload(url, headers, Buffer.alloc(5 * 1024 * 1024 + 1))).statusCode, 413);
+    const response = await upload(url, headers, png);
+    assert.equal(response.statusCode, 200);
+    const path = response.json().url;
+    assert.match(path, /^\/uploads\/presentations\/[a-f0-9-]+\.png$/);
+    try {
+        const image = await app.inject(path);
+        assert.equal(image.headers['content-type'], 'image/png');
+        assert.deepEqual(image.rawPayload, png);
+    } finally {
+        await unlink(join(import.meta.dirname, '..', path));
+    }
 });

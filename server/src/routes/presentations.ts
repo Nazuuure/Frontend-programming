@@ -1,4 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { imageExtension } from '../functions/imageExtension.js';
 import type { FastifyInstance } from 'fastify';
 import type { RouteOptions } from '../app.js';
 import { isValidData, isValidName } from '../functions/validation.js';
@@ -38,6 +41,21 @@ export async function presentationRoutes(app: FastifyInstance, { db, secret }: R
     const findThumbnail = db.prepare<[string, string], { thumbnail: Buffer | null }>(
         'SELECT thumbnail FROM presentations WHERE id = ? AND user_id = ?',
     );
+
+    app.post('/upload', async (request, reply) => {
+        const file = await request.file({ limits: { fileSize: 5 * 1024 * 1024, files: 1 } });
+        if (!file || file.fieldname !== 'file')
+            return reply.code(400).send({ error: 'Выберите изображение' });
+
+        const bytes = await file.toBuffer();
+        const extension = imageExtension(bytes, file.mimetype);
+        if (!extension) return reply.code(400).send({ error: 'Допустимы PNG, JPEG, GIF и WebP' });
+
+        const filename = `${randomUUID()}.${extension}`;
+        const path = join(import.meta.dirname, '..', '..', 'uploads', 'presentations', filename);
+        await writeFile(path, bytes, { flag: 'wx' });
+        return { url: `/uploads/presentations/${filename}` };
+    });
 
     app.get('/', async (request) => list.all(request.userId));
 
@@ -93,12 +111,7 @@ export async function presentationRoutes(app: FastifyInstance, { db, secret }: R
         if (!file) return reply.code(400).send({ error: 'Выберите миниатюру' });
 
         const png = await file.toBuffer();
-        const signature = Buffer.from('89504e470d0a1a0a', 'hex');
-        if (
-            file.fieldname !== 'thumbnail' ||
-            file.mimetype !== 'image/png' ||
-            !png.subarray(0, 8).equals(signature)
-        ) {
+        if (file.fieldname !== 'thumbnail' || imageExtension(png, file.mimetype) !== 'png') {
             return reply.code(400).send({ error: 'Нужна миниатюра в формате PNG' });
         }
 
