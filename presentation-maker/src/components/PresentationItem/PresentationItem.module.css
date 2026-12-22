@@ -2,7 +2,10 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 0;
+    padding: 12px;
+    background: white;
+    border: 1px solid #e1e4f0;
+    border-radius: 14px;
 }
 
 .open {
@@ -15,20 +18,27 @@
     background: transparent;
     color: inherit;
     font: inherit;
-    text-align: left;
+    text-decoration: none;
+    border-radius: 8px;
 }
 
 .open:hover {
     background: #f3f4fa;
 }
 
-.open[aria-current='true'] {
-    background: #efedff;
-    color: #5342c1;
+.view {
+    padding: 10px;
+    color: #5545cc;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.view:hover {
+    text-decoration: underline;
 }
 
 .cover {
-    width: 25%;
+    width: min(28%, 138px);
     aspect-ratio: 16 / 9;
     border-radius: 5px;
     border: 1px solid #dde1ec;
@@ -60,9 +70,23 @@ span.cover {
     padding: 10px;
     background: transparent;
     color: #b4243c;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
     font: inherit;
 }
 
 .remove:hover {
     background: #fff0ef;
+}
+
+@media (max-width: 620px) {
+    .row {
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+    .open {
+        flex-basis: 100%;
+    }
 }

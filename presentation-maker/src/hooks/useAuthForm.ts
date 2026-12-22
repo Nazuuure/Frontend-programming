@@ -1,8 +1,12 @@
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useState, type FormEvent } from 'react';
 import { validateCredentials } from '../functions/validateCredentials.js';
-import { authenticate, type AuthMode } from '../services/auth.js';
+import { authenticate, getToken, type AuthMode } from '../services/auth.js';
 
 export function useAuthForm(mode: AuthMode) {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const [authenticated] = useState(() => Boolean(getToken()));
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [passwordConfirm, setPasswordConfirm] = useState('');
@@ -28,7 +32,7 @@ export function useAuthForm(mode: AuthMode) {
         try {
             const message = await authenticate(mode, email, password);
             if (message) setError(message);
-            else window.location.replace('/editor');
+            else navigate(location.state?.from ?? '/', { replace: true });
         } catch {
             setError('Не удалось подключиться к серверу. Попробуйте ещё раз');
         } finally {
@@ -37,6 +41,7 @@ export function useAuthForm(mode: AuthMode) {
     }
 
     return {
+        authenticated,
         email,
         setEmail,
         password,

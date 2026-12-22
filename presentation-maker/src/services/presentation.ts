@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { getToken } from './auth.js';
 import { savePresentation as serialize } from '../functions/presentation.js';
 import {
@@ -31,6 +32,7 @@ export async function getPresentations() {
 }
 
 export async function getPresentation(id: string): Promise<Presentation> {
+    if (!z.uuid().safeParse(id).success) throw new Error('Презентация не найдена');
     const response = await presentationRequest(`/${id}`);
     const record = PresentationRecordSchema.parse(await response.json());
     const data = JSON.parse(record.data);

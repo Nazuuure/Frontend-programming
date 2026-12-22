@@ -1,3 +1,4 @@
+import { Link, Navigate } from 'react-router-dom';
 import { useAuthForm } from '../../hooks/useAuthForm.js';
 import type { AuthMode } from '../../services/auth.js';
 import Button from '../Button/Button.js';
@@ -8,6 +9,8 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
     const isLogin = mode === 'login';
     const form = useAuthForm(mode);
     const { email: emailError, password: passwordError, passwordConfirm: confirmError } = form.errors;
+
+    if (form.authenticated) return <Navigate to="/" replace />;
 
     return (
         <main className={styles.page}>
@@ -101,9 +104,9 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
                     </Button>
                     <p>
                         {isLogin ? 'Нет аккаунта? ' : 'Уже есть аккаунт? '}
-                        <a href={isLogin ? '/register' : '/login'}>
+                        <Link to={isLogin ? '/register' : '/login'}>
                             {isLogin ? 'Зарегистрироваться' : 'Войти'}
-                        </a>
+                        </Link>
                     </p>
                 </form>
             </div>

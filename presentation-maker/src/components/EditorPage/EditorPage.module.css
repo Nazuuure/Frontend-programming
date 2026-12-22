@@ -17,16 +17,3 @@
     margin: auto;
     text-align: center;
 }
-
-.status {
-    padding: 20vh 20px;
-    font:
-        16px 'Segoe UI',
-        sans-serif;
-    color: #24283c;
-    text-align: center;
-}
-
-.status button {
-    margin: 4px;
-}

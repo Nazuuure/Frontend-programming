@@ -25,14 +25,18 @@ function PreviewOverlay({ presentation, onClose }: PreviewOverlayProps) {
         <div className={styles.overlay}>
             <div className={styles.topBar}>
                 <div className={styles.counter}>
-                    Слайд {slideIndex + 1} из {presentation.slides.length}
+                    {presentation.name} · Слайд {slideIndex + 1} из {presentation.slides.length}
                 </div>
                 <div className={styles.controls}>
-                    <Button onClick={onPrev} disabled={slideIndex === 0}>
+                    <Button aria-label="Назад" onClick={onPrev} disabled={slideIndex === 0}>
                         {'<'}
                     </Button>
                     <Button onClick={onClose}>Закрыть</Button>
-                    <Button onClick={onNext} disabled={slideIndex === presentation.slides.length - 1}>
+                    <Button
+                        aria-label="Далее"
+                        onClick={onNext}
+                        disabled={slideIndex === presentation.slides.length - 1}
+                    >
                         {'>'}
                     </Button>
                 </div>

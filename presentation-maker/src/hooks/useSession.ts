@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { getCurrentUser, getToken, logout, type User } from '../services/auth.js';
 
-export function useSession(token: string) {
+export function useSession() {
+    const token = getToken();
     const [user, setUser] = useState<User | null>(null);
     const [error, setError] = useState(false);
 
     useEffect(() => {
         async function restoreSession() {
             try {
+                if (!token) return;
                 const profile = await getCurrentUser(token);
                 if (token !== getToken()) return;
                 if (!profile) return logout();
@@ -31,5 +33,5 @@ export function useSession(token: string) {
         };
     }, [token]);
 
-    return { user, error, logout };
+    return { token, user, error, logout };
 }
