@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { presentationError } from '../functions/presentationError.js';
-import { getPresentation } from '../services/presentation.js';
+import { fetchPresentation } from '../store/slices/serverSlice.js';
+import { useAppDispatch } from './useAppDispatch.js';
 import type { Presentation } from '../types.js';
 
 export function useView() {
+    const dispatch = useAppDispatch();
     const { id } = useParams();
     const [presentation, setPresentation] = useState<Presentation | null>(null);
     const [error, setError] = useState('');
@@ -12,7 +14,8 @@ export function useView() {
     useEffect(() => {
         if (!id) return;
         let cancelled = false;
-        getPresentation(id)
+        dispatch(fetchPresentation(id))
+            .unwrap()
             .then((data) => {
                 if (!cancelled) setPresentation(data);
             })
@@ -22,7 +25,7 @@ export function useView() {
         return () => {
             cancelled = true;
         };
-    }, [id]);
+    }, [dispatch, id]);
 
     return { presentation, error };
 }

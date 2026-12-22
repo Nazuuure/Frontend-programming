@@ -1,4 +1,5 @@
 import { combineReducers, configureStore, type UnknownAction } from '@reduxjs/toolkit';
+import serverReducer from './slices/serverSlice.js';
 import toastReducer from './slices/toastSlice.js';
 import historyReducer, { recordPresentation, stepBackward, stepForward } from './slices/historySlice.js';
 import presentationReducer, {
@@ -12,6 +13,7 @@ const combinedReducer = combineReducers({
     presentation: presentationReducer,
     history: historyReducer,
     toast: toastReducer,
+    server: serverReducer,
 });
 
 type RootState = ReturnType<typeof combinedReducer>;

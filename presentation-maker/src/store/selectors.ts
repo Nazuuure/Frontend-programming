@@ -1,5 +1,9 @@
 import type { RootState } from './index.js';
 
+export function selectServer(state: RootState) {
+    return state.server;
+}
+
 function selectPresentation(state: RootState) {
     return state.presentation.presentation;
 }

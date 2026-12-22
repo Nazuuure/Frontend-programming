@@ -1,39 +1,28 @@
-import { useAppDispatch } from './useAppDispatch.js';
-import { showToast } from '../store/slices/toastSlice.js';
 import { useEffect, useState } from 'react';
-import { presentationError } from '../functions/presentationError.js';
-import { deletePresentation, getPresentations } from '../services/presentation.js';
-import type { PresentationInfo } from '../types.js';
+import { useSelector } from 'react-redux';
 import { loadPresentationFromLocalStorage } from '../functions/storage.js';
+import { selectServer } from '../store/selectors.js';
+import { fetchPresentations, removePresentationAsync } from '../store/slices/serverSlice.js';
+import { showToast } from '../store/slices/toastSlice.js';
+import type { PresentationInfo } from '../types.js';
+import { useAppDispatch } from './useAppDispatch.js';
 
 export function usePresentationLibrary(userId: string) {
     const dispatch = useAppDispatch();
     const [local] = useState(() => loadPresentationFromLocalStorage(userId));
-    const [items, setItems] = useState<PresentationInfo[]>([]);
-    const [pending, setPending] = useState(true);
-    const [error, setError] = useState('');
+    const { items, status, error } = useSelector(selectServer);
 
     useEffect(() => {
-        getPresentations()
-            .then(setItems)
-            .catch((error) => setError(presentationError(error)))
-            .finally(() => setPending(false));
-    }, []);
+        dispatch(fetchPresentations());
+    }, [dispatch]);
 
     async function remove(item: PresentationInfo) {
         if (!window.confirm(`Удалить презентацию «${item.name}» с сервера?`)) return;
-        setPending(true);
-        setError('');
-        try {
-            await deletePresentation(item.id);
+        const result = await dispatch(removePresentationAsync(item.id));
+        if (removePresentationAsync.fulfilled.match(result)) {
             dispatch(showToast({ type: 'success', message: 'Презентация удалена' }));
-            setItems(items.filter((entry) => entry.id !== item.id));
-        } catch (error) {
-            setError(presentationError(error));
-        } finally {
-            setPending(false);
         }
     }
 
-    return { items, pending, error, remove, local };
+    return { items, pending: status === 'loading', error, remove, local };
 }
