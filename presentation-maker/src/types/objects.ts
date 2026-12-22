@@ -1,52 +1,7 @@
-type TextObject = BaseObject &
-    TextStyles & {
-        type: 'text';
-        content: string;
-    };
+import type { TextObject } from '../schemas/presentation.js';
 
-type TextStyles = {
-    fontFamily: string;
-    fontSize: number;
-    fontColor: string;
-};
-
-type ImageObject = BaseObject & {
-    type: 'image';
-    imageUrl: string;
-};
-
-type BaseObject = Coordinates &
-    Size & {
-        id: string;
-    };
-
-type Coordinates = {
-    x: number;
-    y: number;
-};
-
-type Size = {
-    height: number;
-    width: number;
-};
-
-type TextObjectOptions = TextStylesOptions &
-    SizeObjectOptions &
-    CoordinatesObjectOptions & {
-        content?: string;
-    };
-
-type SizeObjectOptions = Partial<Size>;
-
-type CoordinatesObjectOptions = Partial<Coordinates>;
-
-type TextStylesOptions = Partial<TextStyles>;
-
-export type {
-    TextObject,
-    ImageObject,
-    TextObjectOptions,
-    CoordinatesObjectOptions,
-    SizeObjectOptions,
-    TextStylesOptions,
-};
+export type { TextObject, ImageObject } from '../schemas/presentation.js';
+export type SizeObjectOptions = Partial<Pick<TextObject, 'width' | 'height'>>;
+export type CoordinatesObjectOptions = Partial<Pick<TextObject, 'x' | 'y'>>;
+export type TextStylesOptions = Partial<Pick<TextObject, 'fontFamily' | 'fontSize' | 'fontColor'>>;
+export type TextObjectOptions = Partial<Omit<TextObject, 'id' | 'type'>>;

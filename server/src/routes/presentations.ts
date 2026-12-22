@@ -9,25 +9,35 @@ type PresentationFields = { name?: unknown; data?: unknown };
 
 const notFound = { error: 'Презентация не найдена' };
 const invalidFields = { error: 'Проверьте название и JSON презентации' };
+const bodyLimit = 10 * 1024 * 1024;
 
 export async function presentationRoutes(app: FastifyInstance, { db, secret }: RouteOptions) {
     requireAuth(app, secret);
 
+    const summary = `id, name, created_at, updated_at,
+        CASE WHEN thumbnail IS NOT NULL THEN '/api/presentations/' || id || '/thumbnail' END AS thumbnail`;
     const list = db.prepare(`
-        SELECT id, name, thumbnail, created_at, updated_at FROM presentations
+        SELECT ${summary} FROM presentations
         WHERE user_id = ? ORDER BY updated_at DESC, rowid DESC
     `);
-    const find = db.prepare('SELECT * FROM presentations WHERE id = ? AND user_id = ?');
+    const find = db.prepare(
+        `SELECT ${summary}, data, user_id FROM presentations WHERE id = ? AND user_id = ?`,
+    );
     const insert = db.prepare(`
         INSERT INTO presentations (id, user_id, name, data, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?) RETURNING *
+        VALUES (?, ?, ?, ?, ?, ?) RETURNING ${summary}, data, user_id
     `);
     const update = db.prepare(`
         UPDATE presentations
-        SET name = COALESCE(?, name), data = COALESCE(?, data), updated_at = ?
-        WHERE id = ? AND user_id = ? RETURNING *
+        SET name = COALESCE(@name, name), data = COALESCE(@data, data), updated_at = @updatedAt,
+            thumbnail = CASE WHEN @data IS NULL THEN thumbnail END
+        WHERE id = @id AND user_id = @userId RETURNING ${summary}, data, user_id
     `);
     const remove = db.prepare('DELETE FROM presentations WHERE id = ? AND user_id = ?');
+    const saveThumbnail = db.prepare('UPDATE presentations SET thumbnail = ? WHERE id = ? AND user_id = ?');
+    const findThumbnail = db.prepare<[string, string], { thumbnail: Buffer | null }>(
+        'SELECT thumbnail FROM presentations WHERE id = ? AND user_id = ?',
+    );
 
     app.get('/', async (request) => list.all(request.userId));
 
@@ -38,7 +48,7 @@ export async function presentationRoutes(app: FastifyInstance, { db, secret }: R
         return presentation;
     });
 
-    app.post<{ Body: PresentationFields }>('/', async (request, reply) => {
+    app.post<{ Body: PresentationFields }>('/', { bodyLimit }, async (request, reply) => {
         const { name, data } = request.body ?? {};
         if (!isValidName(name) || !isValidData(data)) return reply.code(400).send(invalidFields);
 
@@ -47,31 +57,59 @@ export async function presentationRoutes(app: FastifyInstance, { db, secret }: R
         return reply.code(201).send(presentation);
     });
 
-    app.put<{ Params: PresentationParams; Body: PresentationFields }>('/:id', async (request, reply) => {
-        const { name, data } = request.body ?? {};
-        if (name === undefined && data === undefined) {
-            return reply.code(400).send({ error: 'Укажите название или данные презентации' });
-        }
-        if (name !== undefined && !isValidName(name)) return reply.code(400).send(invalidFields);
-        if (data !== undefined && !isValidData(data)) return reply.code(400).send(invalidFields);
+    app.put<{ Params: PresentationParams; Body: PresentationFields }>(
+        '/:id',
+        { bodyLimit },
+        async (request, reply) => {
+            const { name, data } = request.body ?? {};
+            if (name === undefined && data === undefined) {
+                return reply.code(400).send({ error: 'Укажите название или данные презентации' });
+            }
+            if (name !== undefined && !isValidName(name)) return reply.code(400).send(invalidFields);
+            if (data !== undefined && !isValidData(data)) return reply.code(400).send(invalidFields);
 
-        const now = new Date().toISOString();
-        const presentation = update.get(
-            name?.trim() ?? null,
-            data ?? null,
-            now,
-            request.params.id,
-            request.userId,
-        );
-        if (!presentation) return reply.code(404).send(notFound);
+            const presentation = update.get({
+                name: name?.trim() ?? null,
+                data: data ?? null,
+                updatedAt: new Date().toISOString(),
+                id: request.params.id,
+                userId: request.userId,
+            });
+            if (!presentation) return reply.code(404).send(notFound);
 
-        return presentation;
-    });
+            return presentation;
+        },
+    );
 
     app.delete<{ Params: PresentationParams }>('/:id', async (request, reply) => {
         const result = remove.run(request.params.id, request.userId);
         if (!result.changes) return reply.code(404).send(notFound);
 
         return reply.code(204).send();
+    });
+
+    app.put<{ Params: PresentationParams }>('/:id/thumbnail', async (request, reply) => {
+        const file = await request.file({ limits: { fileSize: 512 * 1024, files: 1 } });
+        if (!file) return reply.code(400).send({ error: 'Выберите миниатюру' });
+
+        const png = await file.toBuffer();
+        const signature = Buffer.from('89504e470d0a1a0a', 'hex');
+        if (
+            file.fieldname !== 'thumbnail' ||
+            file.mimetype !== 'image/png' ||
+            !png.subarray(0, 8).equals(signature)
+        ) {
+            return reply.code(400).send({ error: 'Нужна миниатюра в формате PNG' });
+        }
+
+        const result = saveThumbnail.run(png, request.params.id, request.userId);
+        if (!result.changes) return reply.code(404).send(notFound);
+        return { url: `/api/presentations/${request.params.id}/thumbnail` };
+    });
+
+    app.get<{ Params: PresentationParams }>('/:id/thumbnail', async (request, reply) => {
+        const row = findThumbnail.get(request.params.id, request.userId);
+        if (!row?.thumbnail) return reply.code(404).send(notFound);
+        return reply.type('image/png').header('Cache-Control', 'no-store').send(row.thumbnail);
     });
 }

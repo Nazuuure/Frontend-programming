@@ -1,5 +1,7 @@
+import { SessionSchema, UserSchema } from '../schemas/auth.js';
+export type { User } from '../schemas/auth.js';
+
 export type AuthMode = 'login' | 'register';
-export type User = { id: string; email: string };
 
 export async function authenticate(mode: AuthMode, email: string, password: string) {
     const response = await fetch(`/api/auth/${mode}`, {
@@ -13,28 +15,24 @@ export async function authenticate(mode: AuthMode, email: string, password: stri
     if (response.status === 400) return 'Проверьте почту и пароль';
     if (!response.ok) return 'Сервер недоступен. Попробуйте ещё раз';
 
-    const { token } = await response.json();
-    if (typeof token !== 'string' || !token) return 'Сервер не вернул токен';
+    const session = SessionSchema.safeParse(await response.json());
+    if (!session.success) return 'Сервер вернул некорректную сессию';
 
     try {
-        localStorage.setItem('token', token);
+        localStorage.setItem('token', session.data.token);
     } catch {
         return 'Не удалось сохранить вход. Проверьте доступ к хранилищу браузера';
     }
 }
 
-export async function getCurrentUser(token: string): Promise<User | null> {
+export async function getCurrentUser(token: string) {
     const response = await fetch('/api/auth/me', {
         headers: { Authorization: `Bearer ${token}` },
     });
     if (response.status === 401) return null;
     if (!response.ok) throw new Error('Не удалось проверить сессию');
 
-    const user = await response.json();
-    if (!user?.id || typeof user.id !== 'string' || typeof user.email !== 'string') {
-        throw new Error('Не удалось получить профиль');
-    }
-    return user;
+    return UserSchema.parse(await response.json());
 }
 
 export function getToken() {

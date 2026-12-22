@@ -1,0 +1,68 @@
+.row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+}
+
+.open {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+.open:hover {
+    background: #f3f4fa;
+}
+
+.open[aria-current='true'] {
+    background: #efedff;
+    color: #5342c1;
+}
+
+.cover {
+    width: 25%;
+    aspect-ratio: 16 / 9;
+    border-radius: 5px;
+    border: 1px solid #dde1ec;
+    background: white;
+}
+
+span.cover {
+    background: #eff1f7 url('/favicon.svg') center / 28% no-repeat;
+}
+
+.info {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+}
+
+.info strong {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.info span {
+    font-size: 13px;
+    color: #626881;
+}
+
+.remove {
+    padding: 10px;
+    background: transparent;
+    color: #b4243c;
+    font: inherit;
+}
+
+.remove:hover {
+    background: #fff0ef;
+}

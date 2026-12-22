@@ -1,15 +1,17 @@
-export function validateCredentials(email: string, password: string) {
-    const errors: { email?: string; password?: string } = {};
-    const address = email.trim();
+import { LoginSchema, RegisterSchema, type RegisterInput } from '../schemas/auth.js';
 
-    if (address.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
-        errors.email = 'Введите почту в формате name@example.com';
-    }
+export function validateCredentials(email: string, password: string, passwordConfirm?: string) {
+    const schema = passwordConfirm === undefined ? LoginSchema : RegisterSchema;
+    const result = schema.safeParse({ email, password, passwordConfirm });
+    const errors: Partial<RegisterInput> = {};
 
-    if ([...password].length < 6) {
-        errors.password = 'Введите не менее 6 символов';
-    } else if (new TextEncoder().encode(password).length > 72) {
-        errors.password = 'Пароль слишком длинный. Максимум 72 байта';
+    if (!result.success) {
+        for (const issue of result.error.issues) {
+            const field = issue.path[0];
+            if (field === 'email' || field === 'password' || field === 'passwordConfirm') {
+                errors[field] = issue.message;
+            }
+        }
     }
 
     return errors;

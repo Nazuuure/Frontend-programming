@@ -2,12 +2,14 @@ import ImageUpload from '../ImageUpload/ImageUpload.js';
 import Button from '../Button/Button.js';
 import IconButton from '../IconButton/IconButton.js';
 import { useToolbar } from '../../hooks/useToolbar.js';
+import type { usePresentations } from '../../hooks/usePresentations.js';
 import TextInput from '../TextInput/TextInput.js';
 import styles from './Toolbar.module.css';
 import type { Presentation } from '../../types.js';
 import type { User } from '../../services/auth.js';
 
 type ToolbarProps = {
+    files: ReturnType<typeof usePresentations>;
     user: User;
     onLogout: () => void;
     canUndo: boolean;
@@ -21,6 +23,7 @@ type ToolbarProps = {
 };
 
 function Toolbar({
+    files,
     user,
     onLogout,
     toolsRef,
@@ -41,17 +44,23 @@ function Toolbar({
         handleSaveName,
         handleAddText,
         handleAddSlide,
-        handleSavePresentation,
         handlePreview,
         handleUpload,
         exportToPdf,
         isExporting,
         slide,
-    } = useToolbar(presentation, currentSlideId, user.id);
+    } = useToolbar(presentation, currentSlideId);
 
     return (
         <>
             <header className={styles.header}>
+                <Button
+                    className={styles.library}
+                    onClick={files.showLibrary}
+                    disabled={files.saving || isEditing}
+                >
+                    Мои презентации
+                </Button>
                 {isEditing ? (
                     <>
                         <TextInput
@@ -68,14 +77,19 @@ function Toolbar({
                         <IconButton icon="cancel" label="Отменить" onClick={() => setIsEditing(false)} />
                     </>
                 ) : (
-                    <h1>{presentation.name}</h1>
+                    <div className={styles.document}>
+                        <h1>{presentation.name}</h1>
+                        <span className={styles.status} role="status">
+                            {files.status}
+                        </span>
+                    </div>
                 )}
                 <span className={styles.counter}>
                     {presentation.slides.findIndex((item) => item.id === currentSlideId) + 1} /{' '}
                     {presentation.slides.length}
                 </span>
                 <span className={styles.email}>{user.email}</span>
-                <Button className={styles.logout} onClick={onLogout}>
+                <Button className={styles.logout} onClick={onLogout} disabled={files.saving}>
                     Выйти
                 </Button>
             </header>
@@ -92,7 +106,12 @@ function Toolbar({
                     onClick={() => exportToPdf(presentation)}
                     disabled={!slide || isExporting}
                 />
-                <IconButton icon="save" label="Сохранить презентацию" onClick={handleSavePresentation} />
+                <IconButton
+                    icon="save"
+                    label="Сохранить презентацию"
+                    onClick={files.save}
+                    disabled={files.saving || isEditing}
+                />
                 <IconButton icon="rename" label="Переименовать презентацию" onClick={handleOpenRename} />
                 <IconButton icon="undo" label="Отменить (Ctrl+Z)" onClick={onUndo} disabled={!canUndo} />
                 <IconButton icon="redo" label="Повторить (Ctrl+Y)" onClick={onRedo} disabled={!canRedo} />

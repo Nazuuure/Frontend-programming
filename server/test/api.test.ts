@@ -102,6 +102,7 @@ test('сервер отклоняет пустое название, повре�
     for (const payload of [
         { name: ' ', data },
         { name: 'Доклад', data: '{' },
+        { name: 'Доклад', data: '{"slides":null}' },
         { name: 'А'.repeat(201), data },
     ]) {
         assert.equal((await app.inject({ ...create, payload })).statusCode, 400);
@@ -114,4 +115,51 @@ test('сервер отклоняет пустое название, повре�
         assert.equal(response.statusCode, 400);
     }
     assert.equal((await app.inject({ url, headers })).json().data, data);
+});
+
+test('миниатюру видит и меняет только владелец, после изменения слайдов старая картинка исчезает', async () => {
+    const owner = await register('preview@example.com');
+    const other = await register('guest@example.com');
+    const created = await app.inject({
+        method: 'POST',
+        url: presentations,
+        headers: owner,
+        payload: { name: 'Доклад', data },
+    });
+    const document = `${presentations}/${created.json().id}`;
+    const url = `${document}/thumbnail`;
+    const png = Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+        'base64',
+    );
+
+    async function upload(headers: typeof owner, bytes: Buffer) {
+        const form = new FormData();
+        form.append('thumbnail', new Blob([new Uint8Array(bytes)], { type: 'image/png' }), 'slide.png');
+        const body = new Response(form);
+        return app.inject({
+            method: 'PUT',
+            url,
+            headers: { ...headers, 'content-type': body.headers.get('content-type')! },
+            payload: Buffer.from(await body.arrayBuffer()),
+        });
+    }
+
+    assert.equal((await upload(owner, Buffer.from('текст'))).statusCode, 400);
+    assert.equal((await upload(other, png)).statusCode, 404);
+    assert.deepEqual((await upload(owner, png)).json(), { url });
+    assert.equal((await app.inject(url)).statusCode, 401);
+    assert.equal((await app.inject({ url, headers: other })).statusCode, 404);
+    const list = await app.inject({ url: presentations, headers: owner });
+    assert.equal(list.json()[0].thumbnail, url);
+    const image = await app.inject({ url, headers: owner });
+    assert.equal(image.headers['content-type'], 'image/png');
+    assert.deepEqual(image.rawPayload, png);
+
+    const edit = { method: 'PUT', url: document, headers: owner } as const;
+    const renamed = await app.inject({ ...edit, payload: { name: 'Новое название' } });
+    assert.equal(renamed.json().thumbnail, url);
+    const changed = await app.inject({ ...edit, payload: { data: '{"slides":[]}' } });
+    assert.equal(changed.json().thumbnail, null);
+    assert.equal((await app.inject({ url, headers: owner })).statusCode, 404);
 });

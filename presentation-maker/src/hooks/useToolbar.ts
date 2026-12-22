@@ -1,7 +1,7 @@
 import type { Presentation } from '../types.js';
 import { useState } from 'react';
 import { usePdfExport } from './usePdfExport.js';
-import { savePresentationToLocalStorage } from '../functions/storage.js';
+import { NameSchema } from '../schemas/presentation.js';
 import {
     addImageObject,
     addSlide,
@@ -12,7 +12,7 @@ import {
 } from '../store/slices/presentationSlice.js';
 import { useAppDispatch } from './useAppDispatch.js';
 
-export function useToolbar(presentation: Presentation, currentSlideId: string | undefined, userId: string) {
+export function useToolbar(presentation: Presentation, currentSlideId: string | undefined) {
     const dispatch = useAppDispatch();
     const slide = presentation.slides.find((slide) => slide.id === currentSlideId);
     const { exportToPdf, isExporting } = usePdfExport();
@@ -62,9 +62,13 @@ export function useToolbar(presentation: Presentation, currentSlideId: string | 
     };
 
     const handleSaveName = () => {
-        const nextName = name.trim();
-        if (nextName && nextName !== presentation.name) {
-            dispatch(updatePresentationName(nextName));
+        const nextName = NameSchema.safeParse(name);
+        if (!nextName.success) {
+            alert('Название должно содержать от 1 до 200 символов.');
+            return;
+        }
+        if (nextName.data !== presentation.name) {
+            dispatch(updatePresentationName(nextName.data));
         }
         setIsEditing(false);
     };
@@ -78,11 +82,6 @@ export function useToolbar(presentation: Presentation, currentSlideId: string | 
         dispatch(setPreviewMode(true));
     }
 
-    function handleSavePresentation() {
-        const saved = savePresentationToLocalStorage(presentation, userId);
-        alert(saved ? 'Презентация успешно сохранена!' : 'Не удалось сохранить презентацию.');
-    }
-
     return {
         isEditing,
         name,
@@ -92,7 +91,6 @@ export function useToolbar(presentation: Presentation, currentSlideId: string | 
         handleSaveName,
         handleAddText,
         handleAddSlide,
-        handleSavePresentation,
         handlePreview,
         handleUpload,
         exportToPdf,

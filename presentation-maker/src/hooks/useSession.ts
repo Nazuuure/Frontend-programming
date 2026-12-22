@@ -1,12 +1,7 @@
 import { useEffect, useState } from 'react';
-import { createTestPresentation } from '../data.js';
-import { loadPresentationFromLocalStorage } from '../functions/storage.js';
 import { getCurrentUser, getToken, logout, type User } from '../services/auth.js';
-import { setPresentation } from '../store/slices/presentationSlice.js';
-import { useAppDispatch } from './useAppDispatch.js';
 
 export function useSession(token: string) {
-    const dispatch = useAppDispatch();
     const [user, setUser] = useState<User | null>(null);
     const [error, setError] = useState(false);
 
@@ -17,8 +12,6 @@ export function useSession(token: string) {
                 if (token !== getToken()) return;
                 if (!profile) return logout();
 
-                const presentation = loadPresentationFromLocalStorage(profile.id) ?? createTestPresentation();
-                dispatch(setPresentation(presentation));
                 setUser(profile);
             } catch {
                 setError(true);
@@ -36,7 +29,7 @@ export function useSession(token: string) {
             window.removeEventListener('storage', checkSession);
             window.removeEventListener('pageshow', checkSession);
         };
-    }, [dispatch, token]);
+    }, [token]);
 
     return { user, error, logout };
 }

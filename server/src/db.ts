@@ -19,7 +19,7 @@ export function openDatabase(filename: string) {
             user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
             name TEXT NOT NULL,
             data TEXT NOT NULL,
-            thumbnail TEXT,
+            thumbnail BLOB,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
             updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
         );

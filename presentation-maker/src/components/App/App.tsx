@@ -5,10 +5,12 @@ import Toolbar from '../Toolbar/Toolbar.js';
 import SlideList from '../SlideList/SlideList.js';
 import Workspace from '../Workspace/Workspace.js';
 import PreviewOverlay from '../PreviewOverlay/PreviewOverlay.js';
+import PresentationLibrary from '../PresentationLibrary/PresentationLibrary.js';
 import styles from './App.module.css';
 import { useAppDispatch } from '../../hooks/useAppDispatch.js';
 import { useHistoryUI } from '../../hooks/useHistoryUI.js';
 import { useSession } from '../../hooks/useSession.js';
+import { usePresentations } from '../../hooks/usePresentations.js';
 import { useSlideNavigation } from '../../hooks/useSlideNavigation.js';
 import { selectIsPreviewMode, selectPresentation } from '../../store/selectors.js';
 import { setPreviewMode } from '../../store/slices/presentationSlice.js';
@@ -16,12 +18,14 @@ import { setPreviewMode } from '../../store/slices/presentationSlice.js';
 function App({ token }: { token: string }) {
     const { user, error, logout } = useSession(token);
     const presentation = useSelector(selectPresentation);
+    const files = usePresentations(user?.id, presentation);
     const isPreviewMode = useSelector(selectIsPreviewMode);
     const dispatch = useAppDispatch();
-    const history = useHistoryUI(isPreviewMode);
+    const shortcutsDisabled = isPreviewMode || files.libraryOpen;
+    const history = useHistoryUI(shortcutsDisabled);
     const { selectedSlide, handleSelectSlide, handleDeleteSlide } = useSlideNavigation(
         presentation,
-        isPreviewMode,
+        shortcutsDisabled,
     );
     const [toolbarContainer, setToolbarContainer] = useState<HTMLDivElement | null>(null);
 
@@ -45,13 +49,15 @@ function App({ token }: { token: string }) {
         <div className={styles.appContainer}>
             <Toolbar
                 {...history}
+                files={files}
                 user={user}
-                onLogout={logout}
+                onLogout={() => files.canLeave() && logout()}
                 toolsRef={setToolbarContainer}
                 presentation={presentation}
                 currentSlideId={selectedSlide?.id}
                 onDeleteSlide={handleDeleteSlide}
             />
+            {files.libraryOpen && <PresentationLibrary files={files} />}
             <div className={styles.mainArea}>
                 <SlideList
                     presentation={presentation}

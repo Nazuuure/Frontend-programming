@@ -30,7 +30,7 @@ export function useSelection(slide: Slide) {
 
         const handleKeyDown = (event: KeyboardEvent) => {
             const target = event.target as HTMLElement;
-            if (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT') {
+            if (target.closest('dialog, textarea, input')) {
                 return;
             }
 

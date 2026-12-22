@@ -14,6 +14,18 @@
     border-width: 0 0 1px;
 }
 
+.document {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 8px;
+}
+
+.header button[data-icon] {
+    width: 36px;
+    height: 36px;
+}
+
 .header h1,
 .header input {
     font:
@@ -56,6 +68,7 @@
     color: #464d68;
 }
 
+.library,
 .logout {
     flex: none;
     padding: 7px 14px;
@@ -69,13 +82,67 @@
     cursor: pointer;
 }
 
+.library {
+    margin-right: 10px;
+    color: white;
+    background: #604de1;
+}
+
+.library:hover {
+    background: #5040c8;
+}
+
+.library:disabled,
+.logout:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.status {
+    color: #626881;
+    white-space: nowrap;
+    font:
+        13px 'Segoe UI',
+        sans-serif;
+}
+
 .logout:hover {
     background: #e2dfff;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 800px) {
     .email {
         display: none;
+    }
+}
+
+@media (max-width: 580px) {
+    .header:has(input) .library,
+    .counter {
+        display: none;
+    }
+
+    .document {
+        display: block;
+    }
+
+    .status {
+        font-size: 12px;
+    }
+
+    .header {
+        padding: 0 8px;
+    }
+
+    .library,
+    .logout {
+        margin: 0;
+        padding: 7px;
+        font-size: 13px;
+    }
+
+    .logout {
+        margin-left: auto;
     }
 }
 

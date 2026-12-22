@@ -22,7 +22,7 @@ export function isValidData(data: unknown): data is string {
 
     try {
         const presentation = JSON.parse(data);
-        return presentation !== null && typeof presentation === 'object' && !Array.isArray(presentation);
+        return Array.isArray(presentation?.slides);
     } catch {
         return false;
     }

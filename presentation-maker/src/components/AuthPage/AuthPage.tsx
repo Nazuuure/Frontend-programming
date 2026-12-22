@@ -7,7 +7,7 @@ import styles from './AuthPage.module.css';
 export default function AuthPage({ mode }: { mode: AuthMode }) {
     const isLogin = mode === 'login';
     const form = useAuthForm(mode);
-    const { email: emailError, password: passwordError } = form.errors;
+    const { email: emailError, password: passwordError, passwordConfirm: confirmError } = form.errors;
 
     return (
         <main className={styles.page}>
@@ -74,6 +74,27 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
                             </span>
                         )}
                     </div>
+                    {!isLogin && (
+                        <div className={styles.field}>
+                            <label htmlFor="passwordConfirm">Подтвердите пароль</label>
+                            <TextInput
+                                id="passwordConfirm"
+                                name="passwordConfirm"
+                                type={form.showPassword ? 'text' : 'password'}
+                                autoComplete="new-password"
+                                placeholder="Повторите пароль"
+                                value={form.passwordConfirm}
+                                onChange={form.setPasswordConfirm}
+                                errorId={confirmError ? 'confirm-error' : undefined}
+                                required
+                            />
+                            {confirmError && (
+                                <span id="confirm-error" role="alert">
+                                    {confirmError}
+                                </span>
+                            )}
+                        </div>
+                    )}
                     {form.error && <div role="alert">{form.error}</div>}
                     <Button className={styles.submit} type="submit" disabled={form.pending}>
                         {form.pending ? 'Подождите…' : isLogin ? 'Войти' : 'Зарегистрироваться'}

@@ -6,6 +6,8 @@ import {
     loadPresentation,
 } from '../functions/presentation.js';
 import { checkImmutable } from './checkImmutable.js';
+import { createTestPresentation } from '../data.js';
+import type { Presentation } from '../types.js';
 
 describe('Presentation', () => {
     test('creates an independent presentation with one empty slide', () => {
@@ -37,5 +39,42 @@ describe('Presentation', () => {
         const result = loadPresentation(JSON.stringify(original));
         expect(result).toStrictEqual(original);
         expect(result.slides).not.toBe(original.slides);
+    });
+
+    test('сохраняет настройки градиента и объекты при загрузке из JSON', () => {
+        const slide = createTestPresentation().slides[0];
+        const original: Presentation = {
+            id: 'demo',
+            name: 'Доклад',
+            slides: [
+                {
+                    ...slide,
+                    background: {
+                        type: 'gradient',
+                        gradientType: 'radial',
+                        colors: ['#ffffff', '#604de1'],
+                        axis: { start: { x: 10, y: 30 }, end: { x: 80, y: 50 } },
+                    },
+                },
+            ],
+        };
+        expect(loadPresentation(savePresentation(original))).toStrictEqual(original);
+    });
+
+    test('отклоняет некорректные названия, объекты, фоны и повторяющиеся идентификаторы', () => {
+        const original = createTestPresentation();
+        const slide = original.slides[0];
+        const object = slide.objects[0];
+        for (const name of [' ', 'А'.repeat(201)]) {
+            expect(() => savePresentation({ ...original, name })).toThrow();
+        }
+        for (const slides of [
+            [slide, slide],
+            [{ ...slide, objects: [object, object] }],
+            [{ ...slide, objects: [{ ...object, width: -1 }] }],
+            [{ ...slide, background: { type: 'gradient', colors: ['#fff'] } }],
+        ]) {
+            expect(() => loadPresentation(JSON.stringify({ ...original, slides }))).toThrow();
+        }
     });
 });
