@@ -30,3 +30,10 @@
     opacity: 0.6;
     cursor: default;
 }
+
+@media (max-width: 660px) {
+    .button {
+        padding: 11px 12px;
+        font-size: 13px;
+    }
+}

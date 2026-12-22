@@ -105,7 +105,8 @@
 
 .list {
     display: grid;
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 295px), 1fr));
+    gap: 24px;
 }
 
 @media (max-width: 660px) {
@@ -115,6 +116,20 @@
 
     .brand {
         font-size: 16px;
+    }
+
+    .heading {
+        gap: 10px;
+    }
+
+    .heading h1 {
+        width: 100%;
+        margin-bottom: 6px;
+    }
+
+    .create {
+        padding: 11px 12px;
+        font-size: 13px;
     }
 
     .content {

@@ -24,12 +24,14 @@ export const removePresentationAsync = createAsyncThunk(
     options,
 );
 
-async function persist(presentation: Presentation, serverId: string | null) {
+type SaveInput = { presentation: Presentation; activeSlideId?: string };
+
+async function persist({ presentation, activeSlideId }: SaveInput, serverId: string | null) {
     const id = await savePresentation(presentation, serverId);
-    const firstSlide = presentation.slides[0];
-    if (firstSlide) {
+    const preview = presentation.slides.find((slide) => slide.id === activeSlideId) ?? presentation.slides[0];
+    if (preview) {
         try {
-            await uploadThumbnail(id, await createThumbnail(firstSlide));
+            await uploadThumbnail(id, await createThumbnail(preview));
         } catch {
             return { id, thumbnailFailed: true };
         }
@@ -39,13 +41,13 @@ async function persist(presentation: Presentation, serverId: string | null) {
 
 export const createPresentationAsync = createAsyncThunk(
     'server/create',
-    (presentation: Presentation) => persist(presentation, null),
+    (input: SaveInput) => persist(input, null),
     options,
 );
 
 export const savePresentationAsync = createAsyncThunk(
     'server/save',
-    ({ presentation, id }: { presentation: Presentation; id: string }) => persist(presentation, id),
+    (input: SaveInput & { id: string }) => persist(input, input.id),
     options,
 );
 

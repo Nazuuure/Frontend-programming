@@ -52,7 +52,7 @@ export default function PresentationsPage() {
                 <div className={styles.list}>
                     {items.map((item) => (
                         <PresentationItem
-                            key={item.id}
+                            key={item.id + item.updated_at}
                             item={item}
                             disabled={pending}
                             onDelete={() => remove(item)}

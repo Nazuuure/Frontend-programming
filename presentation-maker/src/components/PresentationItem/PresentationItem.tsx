@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useThumbnail } from '../../hooks/useThumbnail.js';
+import SlideThumbnail from '../SlideThumbnail/SlideThumbnail.js';
 import type { PresentationInfo } from '../../types.js';
 import Button from '../Button/Button.js';
 import styles from './PresentationItem.module.css';
@@ -11,7 +11,6 @@ type PresentationItemProps = {
 };
 
 export default function PresentationItem({ item, disabled, onDelete }: PresentationItemProps) {
-    const src = useThumbnail(item.thumbnail ? item.id : null);
     const date = new Date(item.updated_at).toLocaleString('ru-RU', {
         dateStyle: 'short',
         timeStyle: 'short',
@@ -20,7 +19,7 @@ export default function PresentationItem({ item, disabled, onDelete }: Presentat
     return (
         <div className={styles.row}>
             <Link className={styles.open} to={`/editor/${item.id}`}>
-                {src ? <img className={styles.cover} src={src} alt="" /> : <span className={styles.cover} />}
+                <SlideThumbnail item={item} />
                 <span className={styles.info}>
                     <strong>{item.name}</strong>
                     <span>{date}</span>

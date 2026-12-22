@@ -1,61 +1,43 @@
 .row {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto;
     align-items: center;
-    gap: 6px;
-    padding: 12px;
+    min-width: 0;
+    overflow: hidden;
     background: white;
     border: 1px solid #e1e4f0;
-    border-radius: 14px;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px #20223b08;
+}
+
+.row:hover {
+    border-color: #b6b0ed;
 }
 
 .open {
-    display: flex;
-    flex: 1;
+    grid-column: 1 / -1;
     min-width: 0;
-    align-items: center;
-    gap: 12px;
-    padding: 8px;
-    background: transparent;
     color: inherit;
-    font: inherit;
     text-decoration: none;
-    border-radius: 8px;
 }
 
-.open:hover {
-    background: #f3f4fa;
+.open:focus-visible {
+    outline-offset: -3px;
 }
 
-.view {
-    padding: 10px;
+.open:hover strong {
     color: #5545cc;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.view:hover {
-    text-decoration: underline;
-}
-
-.cover {
-    width: min(28%, 138px);
-    aspect-ratio: 16 / 9;
-    border-radius: 5px;
-    border: 1px solid #dde1ec;
-    background: white;
-}
-
-span.cover {
-    background: #eff1f7 url('/favicon.svg') center / 28% no-repeat;
 }
 
 .info {
     display: grid;
-    min-width: 0;
-    gap: 4px;
+    gap: 5px;
+    padding: 16px 18px;
+    border-block: 1px solid #eff0f6;
 }
 
 .info strong {
+    font-size: 18px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -66,27 +48,33 @@ span.cover {
     color: #626881;
 }
 
+.view,
 .remove {
-    padding: 10px;
-    background: transparent;
-    color: #b4243c;
-    border: none;
+    justify-self: start;
+    margin: 6px;
+    padding: 8px 12px;
     border-radius: 8px;
+    font:
+        600 14px 'Segoe UI',
+        sans-serif;
+}
+
+.view {
+    color: #5545cc;
+    text-decoration: none;
+}
+
+.view:hover {
+    background: #efedff;
+}
+
+.remove {
+    border: none;
+    color: #b4243c;
+    background: transparent;
     cursor: pointer;
-    font: inherit;
 }
 
 .remove:hover {
     background: #fff0ef;
-}
-
-@media (max-width: 620px) {
-    .row {
-        flex-wrap: wrap;
-        justify-content: space-between;
-    }
-
-    .open {
-        flex-basis: 100%;
-    }
 }

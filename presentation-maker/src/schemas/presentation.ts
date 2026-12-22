@@ -65,6 +65,7 @@ export const PresentationInfoSchema = z.object({
     name: NameSchema,
     updated_at: z.iso.datetime(),
     thumbnail: z.string().nullable(),
+    slide_count: z.number().int().nonnegative(),
 });
 
 export const PresentationRecordSchema = PresentationInfoSchema.extend({ data: z.string() });

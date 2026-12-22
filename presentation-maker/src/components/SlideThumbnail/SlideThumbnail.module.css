@@ -1,0 +1,30 @@
+.frame {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #f0effa;
+    color: #626881;
+}
+
+.image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.count {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    padding: 4px 10px;
+    background: #1a1f3acc;
+    border-radius: 8px;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+}

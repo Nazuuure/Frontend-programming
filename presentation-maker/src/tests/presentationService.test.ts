@@ -8,6 +8,7 @@ const record = {
     name: draft.name,
     updated_at: '2026-01-01T10:00:00.000Z',
     thumbnail: null,
+    slide_count: 1,
     data: JSON.stringify(draft),
 };
 

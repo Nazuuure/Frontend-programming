@@ -104,6 +104,7 @@ test('только владелец видит, изменяет и удаляе
     const list = await app.inject({ url: presentations, headers });
     assert.equal(list.json()[0].id, id);
     assert.equal(list.json()[0].data, undefined);
+    assert.equal(list.json()[0].slide_count, 1);
     assert.deepEqual((await app.inject({ url: presentations, headers: other })).json(), []);
     assert.equal((await app.inject({ url, headers: other })).statusCode, 404);
     assert.equal((await app.inject({ method: 'PUT', url, headers: other, payload })).statusCode, 404);
@@ -114,6 +115,7 @@ test('только владелец видит, изменяет и удаляе
     const newData = JSON.stringify({ slides: [] });
     const edit = await app.inject({ method: 'PUT', url, headers, payload: { data: newData } });
     assert.equal(edit.json().name, 'Итоги');
+    assert.equal(edit.json().slide_count, 0);
     assert.equal((await app.inject({ url, headers })).json().data, newData);
 
     assert.equal((await app.inject({ method: 'DELETE', url, headers })).statusCode, 204);

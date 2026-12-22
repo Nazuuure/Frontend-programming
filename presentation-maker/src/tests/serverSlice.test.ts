@@ -2,7 +2,13 @@ import { expect, test } from 'vitest';
 import server, { fetchPresentations, removePresentationAsync } from '../store/slices/serverSlice.js';
 
 test('Redux показывает загрузку, меняет список после удаления и сохраняет текст ошибки', () => {
-    const item = { id: 'one', name: 'Доклад', updated_at: new Date().toISOString(), thumbnail: null };
+    const item = {
+        id: 'one',
+        name: 'Доклад',
+        updated_at: new Date().toISOString(),
+        thumbnail: null,
+        slide_count: 1,
+    };
     const loading = server(undefined, fetchPresentations.pending('list', undefined));
     expect(loading.status).toBe('loading');
     const loaded = server(loading, fetchPresentations.fulfilled([item], 'list', undefined));

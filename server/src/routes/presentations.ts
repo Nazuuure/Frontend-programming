@@ -18,6 +18,7 @@ export async function presentationRoutes(app: FastifyInstance, { db, secret }: R
     requireAuth(app, secret);
 
     const summary = `id, name, created_at, updated_at,
+        COALESCE(json_array_length(data, '$.slides'), 0) AS slide_count,
         CASE WHEN thumbnail IS NOT NULL THEN '/api/presentations/' || id || '/thumbnail' END AS thumbnail`;
     const list = db.prepare(`
         SELECT ${summary} FROM presentations

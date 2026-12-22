@@ -3,7 +3,7 @@ import { useBlocker, useLocation, useNavigate, useParams } from 'react-router-do
 import { createPresentation } from '../functions/presentation.js';
 import { presentationError } from '../functions/presentationError.js';
 import { useSelector } from 'react-redux';
-import { selectServer } from '../store/selectors.js';
+import { selectActiveSlide, selectServer } from '../store/selectors.js';
 import { loadPresentationFromLocalStorage } from '../functions/storage.js';
 import {
     createPresentationAsync,
@@ -25,6 +25,7 @@ export function usePresentations(userId: string, presentation: Presentation | nu
     const dispatch = useAppDispatch();
     const [saved, setSaved] = useState<Snapshot | null>(null);
     const [failed, setFailed] = useState<Presentation | null>(null);
+    const activeSlide = useSelector(selectActiveSlide);
     const saving = useSelector(selectServer).status === 'saving';
     const [error, setError] = useState('');
     const imported: Presentation | undefined = location.state?.imported;
@@ -83,9 +84,10 @@ export function usePresentations(userId: string, presentation: Presentation | nu
         if (!presentation || !saved || saving) return;
         setFailed(null);
         try {
+            const input = { presentation, activeSlideId: activeSlide?.id };
             const request = saved.id
-                ? dispatch(savePresentationAsync({ presentation, id: saved.id }))
-                : dispatch(createPresentationAsync(presentation));
+                ? dispatch(savePresentationAsync({ ...input, id: saved.id }))
+                : dispatch(createPresentationAsync(input));
             const { id, thumbnailFailed } = await request.unwrap();
             setSaved({ id, presentation, key: location.key });
             if (!saved.id) navigate(`/editor/${id}`, { replace: true });
