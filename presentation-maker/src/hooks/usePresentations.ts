@@ -8,6 +8,7 @@ import { getPresentation, savePresentation } from '../services/presentation.js';
 import { uploadThumbnail } from '../services/storage.js';
 import { setPresentation } from '../store/slices/presentationSlice.js';
 import type { Presentation, Slide } from '../types.js';
+import { useAutoSave } from './useAutoSave.js';
 import { useAppDispatch } from './useAppDispatch.js';
 
 type Snapshot = { id: string | null; presentation: Presentation };
@@ -18,6 +19,7 @@ export function usePresentations(userId: string, presentation: Presentation | nu
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
     const [saved, setSaved] = useState<Snapshot | null>(null);
+    const [failed, setFailed] = useState<Presentation | null>(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     const ready = saved?.id === (id ?? null);
@@ -77,6 +79,7 @@ export function usePresentations(userId: string, presentation: Presentation | nu
 
     async function save() {
         if (!presentation || !saved || saving) return;
+        setFailed(null);
         setSaving(true);
         try {
             const id = await savePresentation(presentation, saved.id);
@@ -85,14 +88,19 @@ export function usePresentations(userId: string, presentation: Presentation | nu
             const firstSlide = presentation.slides[0];
             if (firstSlide) await saveThumbnail(id, firstSlide);
         } catch (error) {
+            setFailed(presentation);
             alert('Не удалось сохранить презентацию. ' + presentationError(error));
         } finally {
             setSaving(false);
         }
     }
 
+    const saveFailed = failed !== null && failed === presentation;
+    useAutoSave(changed && !saving && !saveFailed ? presentation : null, save);
+
     let status = saved?.id ? 'Сохранено' : 'Черновик';
     if (changed) status = 'Есть изменения';
+    if (saveFailed) status = 'Ошибка сохранения';
     if (saving) status = 'Сохранение…';
 
     return {
