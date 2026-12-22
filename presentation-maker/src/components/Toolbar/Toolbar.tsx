@@ -1,3 +1,4 @@
+import JsonFiles from '../JsonFiles/JsonFiles.js';
 import ImageUpload from '../ImageUpload/ImageUpload.js';
 import Button from '../Button/Button.js';
 import IconButton from '../IconButton/IconButton.js';
@@ -136,6 +137,7 @@ function Toolbar({
                     disabled={!slide}
                     onUpload={handleUpload}
                 />
+                <JsonFiles presentation={presentation} disabled={files.saving || isEditing} />
                 <div ref={toolsRef} className={styles.tools} />
             </div>
         </>

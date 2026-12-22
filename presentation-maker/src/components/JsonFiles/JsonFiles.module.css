@@ -1,0 +1,32 @@
+.tools {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 4px;
+}
+
+.button {
+    padding: 11px 18px;
+    background: #e9e6ff;
+    border: 0;
+    border-radius: 10px;
+    color: #5140bc;
+    font:
+        600 15px 'Segoe UI',
+        sans-serif;
+    cursor: pointer;
+}
+
+.tools .button {
+    padding: 8px 0;
+    font-size: 12px;
+    border-radius: 6px;
+}
+
+.button:hover {
+    background: #ddd9ff;
+}
+
+.button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}

@@ -1,6 +1,7 @@
 import { Link, useOutletContext } from 'react-router-dom';
 import { usePresentationLibrary } from '../../hooks/usePresentationLibrary.js';
 import { logout, type User } from '../../services/auth.js';
+import JsonFiles from '../JsonFiles/JsonFiles.js';
 import Button from '../Button/Button.js';
 import PresentationItem from '../PresentationItem/PresentationItem.js';
 import Loading from '../Loading/Loading.js';
@@ -25,6 +26,7 @@ export default function PresentationsPage() {
             <main className={styles.content}>
                 <div className={styles.heading}>
                     <h1>Мои презентации</h1>
+                    <JsonFiles />
                     <Link className={styles.create} to="/editor">
                         + Новая презентация
                     </Link>

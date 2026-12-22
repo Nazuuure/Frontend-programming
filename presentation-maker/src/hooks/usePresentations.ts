@@ -12,7 +12,7 @@ import { showToast } from '../store/slices/toastSlice.js';
 import { useAutoSave } from './useAutoSave.js';
 import { useAppDispatch } from './useAppDispatch.js';
 
-type Snapshot = { id: string | null; presentation: Presentation };
+type Snapshot = { id: string | null; presentation: Presentation | null; importKey?: string };
 
 export function usePresentations(userId: string, presentation: Presentation | null) {
     const { id } = useParams();
@@ -23,7 +23,8 @@ export function usePresentations(userId: string, presentation: Presentation | nu
     const [failed, setFailed] = useState<Presentation | null>(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
-    const ready = saved?.id === (id ?? null);
+    const imported: Presentation | undefined = location.state?.imported;
+    const ready = saved?.id === (id ?? null) && (!imported || saved.importKey === location.key);
     const changed = ready && saved.presentation !== presentation;
     const canLeave = useCallback(() => {
         return (
@@ -51,6 +52,14 @@ export function usePresentations(userId: string, presentation: Presentation | nu
         let cancelled = false;
         async function open() {
             try {
+                if (imported) {
+                    dispatch(setPresentation(imported));
+                    setSaved({ id: null, presentation: null, importKey: location.key });
+                    dispatch(
+                        showToast({ type: 'success', message: 'Открыта копия «' + imported.name + '»' }),
+                    );
+                    return;
+                }
                 const local = location.search === '?local' && loadPresentationFromLocalStorage(userId);
                 const next = id
                     ? await getPresentation(id)
@@ -67,7 +76,7 @@ export function usePresentations(userId: string, presentation: Presentation | nu
         return () => {
             cancelled = true;
         };
-    }, [dispatch, id, location.search, ready, saving, userId]);
+    }, [dispatch, id, imported, location.key, location.search, ready, saving, userId]);
 
     async function saveThumbnail(id: string, slide: Slide) {
         try {
