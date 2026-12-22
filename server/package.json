@@ -1,0 +1,30 @@
+{
+    "name": "presentation-maker-server",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "tsx watch src/index.ts",
+        "build": "tsc",
+        "start": "node dist/index.js",
+        "test": "node --import tsx --test test/*.test.ts"
+    },
+    "dependencies": {
+        "@fastify/cors": "^11.4.3",
+        "@fastify/helmet": "^13.2.1",
+        "@fastify/multipart": "^10.1.10",
+        "@fastify/static": "^11.0.0",
+        "bcrypt": "^6.0.0",
+        "better-sqlite3": "^13.2.0",
+        "fastify": "^5.12.10",
+        "jsonwebtoken": "^9.0.3"
+    },
+    "devDependencies": {
+        "@types/bcrypt": "^6.0.0",
+        "@types/better-sqlite3": "^9.6.0",
+        "@types/jsonwebtoken": "^9.0.10",
+        "@types/node": "^24.13.3",
+        "tsx": "^4.23.16",
+        "typescript": "~6.0.2"
+    }
+}
