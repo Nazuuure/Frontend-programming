@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 640" fill="none">
+    <defs>
+        <linearGradient id="sky" x2="0.15" y2="1">
+            <stop stop-color="#9582fb" />
+            <stop offset=".46" stop-color="#ffabb6" />
+            <stop offset=".76" stop-color="#ffdaa3" />
+        </linearGradient>
+        <linearGradient id="hill" x2=".8" y2="1">
+            <stop stop-color="#9669eb" />
+            <stop offset="1" stop-color="#503bc7" />
+        </linearGradient>
+        <linearGradient id="cover" x2="1" y2=".6">
+            <stop stop-color="#846aff" />
+            <stop offset="1" stop-color="#5440cd" />
+        </linearGradient>
+        <filter id="shadow" x="-35%" y="-35%" width="180%" height="200%">
+            <feDropShadow dy="20" stdDeviation="21" flood-color="#382197" flood-opacity=".22" />
+        </filter>
+        <clipPath id="slide">
+            <rect width="464" height="280" rx="13" />
+        </clipPath>
+        <path id="spark" d="M0-24Q2-2 22 0Q2 2 0 24Q-2 2-22 0Q-2-2 0-24" />
+    </defs>
+    <g transform="translate(196 96) rotate(12)" filter="url(#shadow)">
+        <rect x="-12" y="-12" width="488" height="304" rx="24" fill="white" />
+        <g clip-path="url(#slide)">
+            <rect width="464" height="280" fill="url(#cover)" />
+            <circle cx="430" cy="142" r="127" fill="#978bff" />
+            <circle cx="430" cy="142" r="83" fill="#ffb5a1" />
+            <path d="M32 36H175M32 58H119" stroke="white" stroke-width="10" stroke-linecap="round" />
+        </g>
+    </g>
+    <g transform="translate(99 225) rotate(-8)" filter="url(#shadow)">
+        <rect x="-14" y="-14" width="492" height="308" rx="26" fill="white" />
+        <g clip-path="url(#slide)">
+            <rect width="464" height="280" fill="url(#sky)" />
+            <circle cx="305" cy="120" r="61" fill="#fff2b1" />
+            <path d="M0 164Q65 112 131 149C228 196 321 111 464 138V280H0Z" fill="#ed87ad" />
+            <path d="M0 145C120 96 186 203 291 186S416 121 464 124V280H0Z" fill="#b46ddb" />
+            <path d="M0 218C175 230 281 132 464 170V280H0Z" fill="url(#hill)" />
+            <path d="M0 171C123 157 186 284 464 228V280H0Z" fill="#382aa0" />
+            <path d="M119 75q9-3 15 5q2-9 13-9m12-19q7-2 11 4q2-7 10-7" stroke="#48388c" stroke-width="3" stroke-linecap="round" />
+            <use href="#spark" transform="translate(368 41) scale(.36)" fill="white" />
+            <use href="#spark" transform="translate(56 45) scale(.25)" fill="white" />
+        </g>
+    </g>
+    <g transform="translate(77 395) rotate(8)">
+        <rect width="107" height="107" rx="18" fill="white" filter="url(#shadow)" />
+        <path d="M28 40V29H79V40M53.5 31V79M41 79H66" stroke="#604de1" stroke-width="8" stroke-linejoin="round" />
+    </g>
+    <g transform="translate(451 338) rotate(-8)">
+        <rect width="115" height="86" stroke="#604de1" stroke-width="2.5" />
+        <path d="M-5-5H5V5H-5ZM110-5H120V5H110ZM-5 81H5V91H-5ZM110 81H120V91H110Z" fill="white" stroke="#604de1" stroke-width="2" />
+        <path d="M64 54L178 123L124 137L93 186Z" stroke="white" stroke-width="8" stroke-linejoin="round" fill="#6246eb" filter="url(#shadow)" />
+    </g>
+    <use href="#spark" transform="translate(92 139) scale(1.35)" fill="#6854df" />
+    <use href="#spark" transform="translate(131 105) scale(.52)" fill="#9786f9" />
+    <use href="#spark" transform="translate(616 357) scale(.78)" fill="white" />
+    <use href="#spark" transform="translate(361 539) scale(.62)" fill="white" />
+</svg>

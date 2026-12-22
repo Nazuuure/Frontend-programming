@@ -1,17 +1,22 @@
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import App from './components/App/App.js';
-import { createTestPresentation } from './data.js';
-import { loadPresentationFromLocalStorage } from './functions/storage.js';
+import AuthPage from './components/AuthPage/AuthPage.js';
+import { getToken } from './services/auth.js';
 import { store } from './store/index.js';
-import { setPresentation } from './store/slices/presentationSlice.js';
-
-const initialData = loadPresentationFromLocalStorage() ?? createTestPresentation();
-store.dispatch(setPresentation(initialData));
 
 const root = createRoot(document.getElementById('root')!);
-root.render(
-    <Provider store={store}>
-        <App />
-    </Provider>,
-);
+const path = window.location.pathname;
+const token = getToken();
+
+if (token && path === '/editor') {
+    root.render(
+        <Provider store={store}>
+            <App token={token} />
+        </Provider>,
+    );
+} else if (!token && (path === '/login' || path === '/register')) {
+    root.render(<AuthPage mode={path === '/login' ? 'login' : 'register'} />);
+} else {
+    window.location.replace(token ? '/editor' : '/login');
+}

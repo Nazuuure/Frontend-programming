@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
+import Button from '../Button/Button.js';
 import Toolbar from '../Toolbar/Toolbar.js';
 import SlideList from '../SlideList/SlideList.js';
 import Workspace from '../Workspace/Workspace.js';
@@ -7,11 +8,13 @@ import PreviewOverlay from '../PreviewOverlay/PreviewOverlay.js';
 import styles from './App.module.css';
 import { useAppDispatch } from '../../hooks/useAppDispatch.js';
 import { useHistoryUI } from '../../hooks/useHistoryUI.js';
+import { useSession } from '../../hooks/useSession.js';
 import { useSlideNavigation } from '../../hooks/useSlideNavigation.js';
 import { selectIsPreviewMode, selectPresentation } from '../../store/selectors.js';
 import { setPreviewMode } from '../../store/slices/presentationSlice.js';
 
-function App() {
+function App({ token }: { token: string }) {
+    const { user, error, logout } = useSession(token);
     const presentation = useSelector(selectPresentation);
     const isPreviewMode = useSelector(selectIsPreviewMode);
     const dispatch = useAppDispatch();
@@ -21,7 +24,18 @@ function App() {
         isPreviewMode,
     );
     const [toolbarContainer, setToolbarContainer] = useState<HTMLDivElement | null>(null);
-    if (!presentation) return <div>Загрузка...</div>;
+
+    if (error) {
+        return (
+            <div className={styles.status}>
+                <p role="alert">Не удалось проверить сессию. Проверьте подключение к серверу.</p>
+                <Button onClick={() => window.location.reload()}>Повторить</Button>
+                <Button onClick={logout}>Выйти</Button>
+            </div>
+        );
+    }
+
+    if (!user || !presentation) return <div className={styles.status}>Загрузка…</div>;
 
     if (isPreviewMode) {
         return <PreviewOverlay presentation={presentation} onClose={() => dispatch(setPreviewMode(false))} />;
@@ -31,6 +45,8 @@ function App() {
         <div className={styles.appContainer}>
             <Toolbar
                 {...history}
+                user={user}
+                onLogout={logout}
                 toolsRef={setToolbarContainer}
                 presentation={presentation}
                 currentSlideId={selectedSlide?.id}

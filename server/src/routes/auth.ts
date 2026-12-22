@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcrypt';
 import type { FastifyInstance } from 'fastify';
 import type { RouteOptions } from '../app.js';
-import { createSession } from '../functions/session.js';
+import { createSession, getUserId } from '../functions/session.js';
 import { readCredentials } from '../functions/validation.js';
 
 type UserRow = { id: string; email: string; password: string };
@@ -12,6 +12,15 @@ export async function authRoutes(app: FastifyInstance, { db, secret }: RouteOpti
         'INSERT INTO users (id, email, password) VALUES (?, ?, ?) ON CONFLICT(email) DO NOTHING',
     );
     const findUser = db.prepare<[string], UserRow>('SELECT id, email, password FROM users WHERE email = ?');
+    const findProfile = db.prepare('SELECT id, email FROM users WHERE id = ?');
+
+    app.get('/me', async (request, reply) => {
+        const id = getUserId(request.headers.authorization, secret);
+        const user = id && findProfile.get(id);
+        if (!user) return reply.code(401).send({ error: 'Требуется авторизация' });
+
+        return reply.header('Cache-Control', 'no-store').send(user);
+    });
 
     app.post('/register', async (request, reply) => {
         const credentials = readCredentials(request.body);

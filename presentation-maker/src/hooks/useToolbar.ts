@@ -12,7 +12,7 @@ import {
 } from '../store/slices/presentationSlice.js';
 import { useAppDispatch } from './useAppDispatch.js';
 
-export function useToolbar(presentation: Presentation, currentSlideId: string | undefined) {
+export function useToolbar(presentation: Presentation, currentSlideId: string | undefined, userId: string) {
     const dispatch = useAppDispatch();
     const slide = presentation.slides.find((slide) => slide.id === currentSlideId);
     const { exportToPdf, isExporting } = usePdfExport();
@@ -79,7 +79,7 @@ export function useToolbar(presentation: Presentation, currentSlideId: string | 
     }
 
     function handleSavePresentation() {
-        const saved = savePresentationToLocalStorage(presentation);
+        const saved = savePresentationToLocalStorage(presentation, userId);
         alert(saved ? 'Презентация успешно сохранена!' : 'Не удалось сохранить презентацию.');
     }
 

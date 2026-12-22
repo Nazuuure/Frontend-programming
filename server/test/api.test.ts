@@ -54,6 +54,20 @@ test('без токена и с неверным токеном доступ з�
     assert.equal((await app.inject({ url: presentations, headers })).statusCode, 401);
 });
 
+test('профиль доступен по действующему токену и не содержит пароля', async () => {
+    const url = '/api/auth/me';
+    const email = 'profile@example.com';
+    const headers = await register(email);
+    const profile = await app.inject({ url, headers });
+
+    assert.equal(profile.statusCode, 200);
+    assert.ok(profile.json().id);
+    assert.deepEqual(profile.json(), { id: profile.json().id, email });
+    assert.equal((await app.inject(url)).statusCode, 401);
+    const invalid = { authorization: 'Bearer invalid' };
+    assert.equal((await app.inject({ url, headers: invalid })).statusCode, 401);
+});
+
 test('только владелец видит, изменяет и удаляет презентацию', async () => {
     const headers = await register('owner@example.com');
     const other = await register('other@example.com');

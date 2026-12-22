@@ -1,11 +1,15 @@
 import ImageUpload from '../ImageUpload/ImageUpload.js';
+import Button from '../Button/Button.js';
 import IconButton from '../IconButton/IconButton.js';
 import { useToolbar } from '../../hooks/useToolbar.js';
 import TextInput from '../TextInput/TextInput.js';
 import styles from './Toolbar.module.css';
 import type { Presentation } from '../../types.js';
+import type { User } from '../../services/auth.js';
 
 type ToolbarProps = {
+    user: User;
+    onLogout: () => void;
     canUndo: boolean;
     canRedo: boolean;
     onUndo: () => void;
@@ -17,6 +21,8 @@ type ToolbarProps = {
 };
 
 function Toolbar({
+    user,
+    onLogout,
     toolsRef,
     presentation,
     currentSlideId,
@@ -41,7 +47,7 @@ function Toolbar({
         exportToPdf,
         isExporting,
         slide,
-    } = useToolbar(presentation, currentSlideId);
+    } = useToolbar(presentation, currentSlideId, user.id);
 
     return (
         <>
@@ -68,6 +74,10 @@ function Toolbar({
                     {presentation.slides.findIndex((item) => item.id === currentSlideId) + 1} /{' '}
                     {presentation.slides.length}
                 </span>
+                <span className={styles.email}>{user.email}</span>
+                <Button className={styles.logout} onClick={onLogout}>
+                    Выйти
+                </Button>
             </header>
             <div className={styles.toolbar}>
                 <IconButton
