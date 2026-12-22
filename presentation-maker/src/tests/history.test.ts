@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from 'vitest';
 import { createPresentation } from '../functions/presentation.js';
+import { clearHistory, pushHistory } from '../store/slices/historySlice.js';
 import { store } from '../store/index.js';
 import { selectCanRedo, selectCanUndo } from '../store/selectors.js';
 import {
@@ -128,4 +129,30 @@ test('moving a slide and undoing it each publish a complete state in one update'
     expect(undone.history.future).toEqual([moved.presentation.presentation]);
     expect(redone.presentation.presentation).toBe(moved.presentation.presentation);
     expect(redone.history.future).toEqual([]);
+});
+
+test('повторное сохранение не создаёт лишний шаг отмены и сохраняет возможность повтора', () => {
+    dispatch(updatePresentationName('B'));
+    const saved = getState().presentation.presentation!;
+    dispatch(pushHistory(saved));
+    dispatch(pushHistory(saved));
+    expect(getState().history.lastSaved).toBe(saved);
+    expect(getState().history.past).toHaveLength(1);
+    dispatch(undoPresentation());
+    expect(getState().presentation.presentation?.name).toBe('A');
+    dispatch(pushHistory(getState().presentation.presentation!));
+    dispatch(redoPresentation());
+    expect(getState().presentation.presentation).toBe(saved);
+});
+
+test('открытие, создание и удаление очищают историю и отметку о сохранённой версии', () => {
+    dispatch(addSlide('second'));
+    dispatch(pushHistory(getState().presentation.presentation!));
+    dispatch(undoPresentation());
+    dispatch(setPresentation(createPresentation('Новая', 'next')));
+    expect(getState().history).toEqual({ past: [], future: [] });
+    dispatch(addSlide('other'));
+    dispatch(pushHistory(getState().presentation.presentation!));
+    dispatch(clearHistory());
+    expect(getState().history).toEqual({ past: [], future: [] });
 });

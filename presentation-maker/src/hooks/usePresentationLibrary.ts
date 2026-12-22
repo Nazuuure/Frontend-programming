@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { loadPresentationFromLocalStorage } from '../functions/storage.js';
+import { clearHistory } from '../store/slices/historySlice.js';
 import { selectServer } from '../store/selectors.js';
 import { fetchPresentations, removePresentationAsync } from '../store/slices/serverSlice.js';
 import { showToast } from '../store/slices/toastSlice.js';
@@ -20,6 +21,7 @@ export function usePresentationLibrary(userId: string) {
         if (!window.confirm(`Удалить презентацию «${item.name}» с сервера?`)) return;
         const result = await dispatch(removePresentationAsync(item.id));
         if (removePresentationAsync.fulfilled.match(result)) {
+            dispatch(clearHistory());
             dispatch(showToast({ type: 'success', message: 'Презентация удалена' }));
         }
     }

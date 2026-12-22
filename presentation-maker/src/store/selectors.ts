@@ -20,6 +20,10 @@ function selectIsPreviewMode(state: RootState) {
     return state.presentation.isPreviewMode;
 }
 
+export function selectLastSaved(state: RootState) {
+    return state.history.lastSaved;
+}
+
 function selectCanUndo(state: RootState) {
     return state.history.past.length > 0;
 }

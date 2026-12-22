@@ -5,6 +5,7 @@ import { setPresentation } from './presentationSlice.js';
 type HistoryState = {
     past: Presentation[];
     future: Presentation[];
+    lastSaved?: Presentation;
 };
 
 const initialState: HistoryState = {
@@ -16,6 +17,12 @@ const historySlice = createSlice({
     name: 'history',
     initialState,
     reducers: {
+        clearHistory() {
+            return initialState;
+        },
+        pushHistory(state, { payload }: PayloadAction<Presentation>) {
+            state.lastSaved = payload;
+        },
         recordPresentation(state, { payload }: PayloadAction<Presentation>) {
             state.past.push(payload);
             state.future = [];
@@ -34,5 +41,6 @@ const historySlice = createSlice({
     },
 });
 
-export const { recordPresentation, stepBackward, stepForward } = historySlice.actions;
+export const { clearHistory, pushHistory, recordPresentation, stepBackward, stepForward } =
+    historySlice.actions;
 export default historySlice.reducer;
