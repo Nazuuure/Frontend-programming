@@ -10,11 +10,10 @@
     width: max-content;
     max-width: min(94vw, 560px);
     padding: 14px 18px;
-    border-radius: 12px;
     transform: translateX(-50%);
-    background: #203d38;
+    background: #111;
     color: white;
-    box-shadow: 0 8px 26px #19183024;
+    box-shadow: 0 8px 26px #00000014;
     font:
         15px/1.5 'Segoe UI',
         sans-serif;
@@ -23,7 +22,9 @@
 }
 
 .toast[role='alert'] {
-    background: #93273e;
+    background: white;
+    color: #111;
+    border: 2px solid #111;
 }
 
 .close {

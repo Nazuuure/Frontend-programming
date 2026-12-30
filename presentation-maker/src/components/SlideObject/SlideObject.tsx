@@ -45,7 +45,8 @@ function SlideObject(props: SlideObjectProps) {
         pointerEvents: props.readOnly ? 'none' : undefined,
         userSelect: isEditing ? 'text' : 'none',
         cursor: isEditing ? 'text' : isSelected ? 'move' : 'pointer',
-        outline: isSelected ? `${2 * scale}px solid #2196f3` : 'none',
+        outline: isSelected ? '1px solid #111' : 'none',
+        boxShadow: isSelected ? '0 0 0 2px white' : undefined,
         zIndex: isSelected ? 10 : 1,
     };
 

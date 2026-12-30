@@ -4,7 +4,7 @@
     align-items: center;
     justify-content: center;
     padding: 40px;
-    color: #464d68;
+    color: #444;
     font:
         16px 'Segoe UI',
         sans-serif;
@@ -14,8 +14,8 @@
     content: '';
     width: 18px;
     height: 18px;
-    border: 3px solid #dfdbff;
-    border-top-color: #604de1;
+    border: 3px solid #ddd;
+    border-top-color: #111;
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
 }

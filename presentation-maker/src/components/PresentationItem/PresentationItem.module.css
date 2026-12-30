@@ -5,13 +5,11 @@
     min-width: 0;
     overflow: hidden;
     background: white;
-    border: 1px solid #e1e4f0;
-    border-radius: 16px;
-    box-shadow: 0 4px 14px #20223b08;
+    border: 1px solid #ccc;
 }
 
 .row:hover {
-    border-color: #b6b0ed;
+    border-color: #111;
 }
 
 .open {
@@ -26,14 +24,14 @@
 }
 
 .open:hover strong {
-    color: #5545cc;
+    text-decoration: underline;
 }
 
 .info {
     display: grid;
     gap: 5px;
     padding: 16px 18px;
-    border-block: 1px solid #eff0f6;
+    border-block: 1px solid #ddd;
 }
 
 .info strong {
@@ -45,7 +43,7 @@
 
 .info span {
     font-size: 13px;
-    color: #626881;
+    color: #555;
 }
 
 .view,
@@ -53,28 +51,33 @@
     justify-self: start;
     margin: 6px;
     padding: 8px 12px;
-    border-radius: 8px;
+    border-radius: 0;
+    color: inherit;
     font:
         600 14px 'Segoe UI',
         sans-serif;
 }
 
 .view {
-    color: #5545cc;
     text-decoration: none;
 }
 
 .view:hover {
-    background: #efedff;
+    background: #eee;
 }
 
 .remove {
     border: none;
-    color: #b4243c;
     background: transparent;
     cursor: pointer;
 }
 
-.remove:hover {
-    background: #fff0ef;
+.remove:hover:not(:disabled) {
+    background: #111;
+    color: white;
+}
+
+.remove:disabled {
+    color: #777;
+    cursor: default;
 }

@@ -1,14 +1,13 @@
 .page {
     min-height: 100dvh;
-    background: #f5f6fb;
-    color: #24283c;
+    background: white;
+    color: #111;
     font:
         16px 'Segoe UI',
         sans-serif;
 }
 
 .header,
-.brand,
 .heading {
     display: flex;
     align-items: center;
@@ -16,32 +15,25 @@
 }
 
 .header {
-    padding: 18px max(5%, (100% - 1120px) / 2);
-    background: white;
-    border-bottom: 1px solid #e1e4f0;
-}
-
-.brand {
-    margin-right: auto;
-    gap: 10px;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -0.5px;
+    justify-content: space-between;
+    padding: 14px max(5%, (100% - 1120px) / 2);
+    border-bottom: 1px solid #ddd;
 }
 
 .email {
-    color: #626881;
+    color: #444;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .logout,
 .create {
-    padding: 11px 18px;
-    border: 0;
-    border-radius: 10px;
-    background: #efedff;
-    color: #5545cc;
+    padding: 10px 18px;
+    border: 1px solid #111;
+    border-radius: 0;
+    background: white;
+    color: #111;
     text-decoration: none;
     font:
         600 15px 'Segoe UI',
@@ -50,7 +42,8 @@
 }
 
 .logout:hover {
-    background: #e2dfff;
+    background: #111;
+    color: white;
 }
 
 .content {
@@ -71,35 +64,42 @@
 }
 
 .create {
-    background: #604de1;
+    background: #111;
     color: white;
 }
 
 .create:hover {
-    background: #5040c8;
+    background: #333;
 }
 
 .empty {
     margin-top: 32px;
-    padding: 72px 24px;
-    background: white;
-    border: 1px dashed #cbd0e5;
-    border-radius: 18px;
+    padding: 80px 24px;
+    border: 1px solid #ccc;
     text-align: center;
 }
 
+.empty h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
 .empty p {
-    color: #626881;
+    margin: 12px 0 0;
+    color: #555;
+    line-height: 1.5;
 }
 
 .error {
-    color: #b4243c;
+    font-weight: 600;
+    border-left: 3px solid;
+    padding-left: 12px;
 }
 
 .local {
     display: block;
     margin-bottom: 20px;
-    color: #5545cc;
+    color: inherit;
     overflow-wrap: anywhere;
 }
 
@@ -110,14 +110,6 @@
 }
 
 @media (max-width: 660px) {
-    .email {
-        display: none;
-    }
-
-    .brand {
-        font-size: 16px;
-    }
-
     .heading {
         gap: 10px;
     }
@@ -127,8 +119,9 @@
         margin-bottom: 6px;
     }
 
+    .logout,
     .create {
-        padding: 11px 12px;
+        padding: 10px 12px;
         font-size: 13px;
     }
 

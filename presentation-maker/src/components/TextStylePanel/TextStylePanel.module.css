@@ -7,14 +7,15 @@
     max-width: calc(100% - 24px);
     padding: 6px;
     background: white;
-    border: 1px solid #dde1ec;
-    box-shadow: 0 2px 8px #21294a0d;
+    border: 1px solid #ddd;
+    box-shadow: 0 2px 8px #0000000d;
 }
 
 .panel :is(select, input, button) {
     box-sizing: border-box;
     height: 32px;
     border: none;
+    border-radius: 0;
     background: transparent;
     color: inherit;
     font:
@@ -31,7 +32,7 @@
 
 .size {
     display: flex;
-    background: #f3f4fa;
+    background: #f3f3f3;
 }
 
 .sizeButton {
@@ -64,10 +65,10 @@
 }
 
 .panel :is(button:enabled, select, input[type='color']):hover {
-    background: #efedff;
-    color: #5545cc;
+    background: #eee;
+    color: #111;
 }
 
 .panel :focus-visible {
-    outline: 2px solid #6255df;
+    outline: 2px solid #111;
 }

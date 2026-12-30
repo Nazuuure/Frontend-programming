@@ -3,7 +3,7 @@
     display: flex;
     align-items: center;
     background: white;
-    border-color: #dde1ec;
+    border-color: #ddd;
     border-style: solid;
 }
 
@@ -44,13 +44,13 @@
 .header input {
     width: 360px;
     padding: 6px;
-    border: 1px solid #6255df;
+    border: 1px solid #111;
 }
 
 .counter {
     margin-left: auto;
     flex: none;
-    color: #626881;
+    color: #555;
     font-size: 13px;
 }
 
@@ -58,25 +58,25 @@
     max-width: 24vw;
     margin: 0 6px 0 12px;
     padding-left: 20px;
-    border-left: 1px solid #dde1ec;
+    border-left: 1px solid #ddd;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
     font:
         14px 'Segoe UI',
         sans-serif;
-    color: #464d68;
+    color: #444;
 }
 
 .library,
 .retry,
 .logout {
     flex: none;
-    padding: 7px 14px;
-    border: 0;
-    border-radius: 8px;
-    background: #efedff;
-    color: #5545cc;
+    padding: 6px 13px;
+    border: 1px solid #111;
+    border-radius: 0;
+    background: white;
+    color: #111;
     font:
         600 14px 'Segoe UI',
         sans-serif;
@@ -86,20 +86,17 @@
 .library {
     margin-right: 10px;
     color: white;
-    background: #604de1;
+    background: #111;
 }
 
-.retry {
-    background: #fff0ef;
-    color: #b4243c;
+.retry:hover,
+.logout:hover:not(:disabled) {
+    background: #111;
+    color: white;
 }
 
-.retry:hover {
-    background: #ffdedb;
-}
-
-.library:hover {
-    background: #5040c8;
+.library:hover:not(:disabled) {
+    background: #333;
 }
 
 .library:disabled,
@@ -109,15 +106,11 @@
 }
 
 .status {
-    color: #626881;
+    color: #555;
     white-space: nowrap;
     font:
         13px 'Segoe UI',
         sans-serif;
-}
-
-.logout:hover {
-    background: #e2dfff;
 }
 
 @media (max-width: 800px) {
@@ -175,7 +168,7 @@
     width: 100%;
     margin: 7px 0;
     border: 0;
-    border-top: 1px solid #dde1ec;
+    border-top: 1px solid #ddd;
 }
 
 .tools {

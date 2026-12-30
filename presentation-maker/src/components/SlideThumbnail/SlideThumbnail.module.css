@@ -5,8 +5,8 @@
     overflow: hidden;
     width: 100%;
     aspect-ratio: 16 / 9;
-    background: #f0effa;
-    color: #626881;
+    background: #f5f5f5;
+    color: #555;
 }
 
 .image {
@@ -22,8 +22,7 @@
     right: 12px;
     bottom: 12px;
     padding: 4px 10px;
-    background: #1a1f3acc;
-    border-radius: 8px;
+    background: #111;
     color: white;
     font-size: 13px;
     font-weight: 600;

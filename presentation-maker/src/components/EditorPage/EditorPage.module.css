@@ -3,8 +3,8 @@
     grid-template-columns: minmax(0, 1fr) 120px;
     grid-template-rows: 56px minmax(0, 1fr);
     height: 100dvh;
-    color: #24283c;
-    background: #eff1f7;
+    color: #111;
+    background: #f3f3f3;
 }
 
 .mainArea {

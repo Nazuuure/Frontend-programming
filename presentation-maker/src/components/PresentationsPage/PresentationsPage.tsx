@@ -14,10 +14,6 @@ export default function PresentationsPage() {
     return (
         <div className={styles.page}>
             <header className={styles.header}>
-                <div className={styles.brand}>
-                    <img src="/favicon.svg" width="36" height="36" alt="" />
-                    Presentation Maker
-                </div>
                 <span className={styles.email}>{user.email}</span>
                 <Button className={styles.logout} onClick={logout}>
                     Выйти
@@ -44,7 +40,6 @@ export default function PresentationsPage() {
                 {pending && <Loading />}
                 {!pending && !items.length && !error && (
                     <div className={styles.empty}>
-                        <img src="/favicon.svg" width="64" height="64" alt="" />
                         <h2>Пока нет презентаций</h2>
                         <p>Создайте первую презентацию, чтобы начать работу со слайдами.</p>
                     </div>

@@ -12,7 +12,7 @@ export default function GradientHandles(props: GradientHandlesProps) {
         <div ref={layer} className={styles.layer}>
             <svg width="100%" height="100%" viewBox={`0 0 ${SLIDE_WIDTH} ${SLIDE_HEIGHT}`}>
                 <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} stroke="white" strokeWidth="4" />
-                <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} stroke="#34304b" strokeWidth="1.5" />
+                <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} stroke="#111" strokeWidth="1.5" />
             </svg>
             {(['start', 'end'] as const).map((key) => {
                 const label = key === 'start' ? 'Начало градиента' : 'Конец градиента';

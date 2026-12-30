@@ -1,8 +1,8 @@
 .slideList {
     flex: none;
-    background: #fafbfe;
+    background: white;
     padding: 18px 14px 18px 8px;
-    border-right: 1px solid #dde1ec;
+    border-right: 1px solid #ddd;
     display: grid;
     gap: 16px;
     align-content: start;

@@ -9,20 +9,20 @@
     min-width: 20px;
     text-align: center;
     font-size: 13px;
-    color: #626881;
+    color: #555;
 }
 
 .slide {
     cursor: pointer;
-    box-shadow: 0 0 0 1px #dce0ea;
+    box-shadow: 0 0 0 1px #ccc;
 }
 
 .slide:hover {
-    outline: 2px solid #aaa2ee;
+    outline: 2px solid #999;
 }
 
 .slide.active {
-    outline: 2px solid #6051db;
+    outline: 2px solid #111;
     outline-offset: 2px;
 }
 
